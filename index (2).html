@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Ôn Tập & Kiểm Tra Lịch Sử 11 - Học Kì I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-red-700 text-white flex items-center justify-center font-extrabold text-lg shadow">
+          11
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Lịch Sử 11 • Học Kì I</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Ngân hàng trắc nghiệm 4 lựa chọn & Đúng/Sai chuẩn 2025</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btnTeacherMode" onclick="toggleTeacherMode()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          <span id="teacherModeLabel">Chỉnh sửa đáp án</span>
+        </button>
+        <button id="btnHomeNav" onclick="goHome()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Chọn đề khác
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION BANNER -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+      <span id="toastMessage">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- VIEW 1: DASHBOARD / CHỌN BỘ ĐỀ -->
+    <section id="viewHome" class="space-y-6">
+      <!-- Intro & Options Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-2">NGÂN HÀNG CUỐI KÌ I • ĐẦY ĐỦ 8 BÀI</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Cấu hình chế độ làm bài</h2>
+            <p class="text-sm text-slate-500 mt-1">Tùy chỉnh cách trộn đề và chế độ hiển thị đáp án trước khi bắt đầu.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã chuẩn hóa đáp án Lịch sử 11
+            </span>
+          </div>
+        </div>
+
+        <!-- Settings Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
+          <!-- Mode -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Chế độ làm bài</label>
+            <select id="optMode" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="practice">Luyện tập (Xem đáp án ngay)</option>
+              <option value="exam">Kiểm tra (Nộp bài mới chấm)</option>
+            </select>
+          </div>
+
+          <!-- Shuffle Questions -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Đảo thứ tự câu hỏi</div>
+              <div class="text-xs text-slate-500">Xáo trộn ngẫu nhiên các câu</div>
+            </div>
+            <input type="checkbox" id="optShuffleQ" class="w-5 h-5 accent-amber-600 rounded cursor-pointer" />
+          </div>
+
+          <!-- Shuffle Options -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Đảo đáp án A, B, C, D</div>
+              <div class="text-xs text-slate-500">Xáo trộn vị trí lựa chọn</div>
+            </div>
+            <input type="checkbox" id="optShuffleA" class="w-5 h-5 accent-amber-600 rounded cursor-pointer" />
+          </div>
+
+          <!-- Random Exam Count -->
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <label class="block text-xs font-semibold text-amber-800 uppercase tracking-wider mb-2">Số câu Đề Tổng Hợp</label>
+            <select id="optRandomCount" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="20">20 câu ngẫu nhiên</option>
+              <option value="40" selected>40 câu ngẫu nhiên</option>
+              <option value="60">60 câu ngẫu nhiên</option>
+              <option value="all">Toàn bộ ngân hàng (~198 câu)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Random Composite Exam Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+            ĐỀ THI THỬ TỔNG HỢP
+          </div>
+          <h3 class="text-xl font-bold">Đề Tổng Hợp Ngẫu Nhiên (Cả 8 Bài)</h3>
+          <p class="text-sm text-slate-300">Trộn ngẫu nhiên câu hỏi trắc nghiệm 4 lựa chọn và trắc nghiệm Đúng/Sai từ toàn bộ ngân hàng Học kì I.</p>
+        </div>
+        <button onclick="startQuiz('random')" class="w-full md:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition transform active:scale-95 whitespace-nowrap">
+          Bắt đầu Đề Tổng Hợp →
+        </button>
+      </div>
+
+      <!-- 8 Topic Cards Grid -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+          <span>Danh sách 8 Bộ Đề Theo Bài Học</span>
+          <span class="text-xs font-normal text-slate-500">(Bấm vào từng bài để luyện tập)</span>
+        </h3>
+        <div id="lessonGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Cards populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ INTERFACE -->
+    <section id="viewQuiz" class="hidden">
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
+        
+        <!-- Left/Main Column: Questions -->
+        <div class="w-full lg:flex-1 space-y-5">
+          <!-- Quiz Top Info Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span id="quizBadge" class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md">BÀI 1</span>
+              <h2 id="quizTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">Tiêu đề bài học</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                <div class="text-[10px] uppercase font-semibold text-slate-500">Thời gian</div>
+                <div id="timerDisplay" class="font-mono font-bold text-slate-800 text-sm sm:text-base">00:00</div>
+              </div>
+              <button id="btnSubmitTop" onclick="confirmSubmit()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
+                Nộp bài
+              </button>
+            </div>
+          </div>
+
+          <!-- Result Summary Panel (Shown after submit) -->
+          <div id="resultPanel" class="hidden bg-white rounded-2xl p-6 border-2 border-emerald-500 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">KẾT QUẢ BÀI LÀM</span>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-2">Tổng điểm: <span id="scoreTotal" class="text-emerald-600">0.00</span> / 10</h3>
+                <p id="scoreDetailText" class="text-sm text-slate-600 mt-1">Chi tiết kết quả...</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="retryCurrentQuiz()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">
+                  Làm lại đề này
+                </button>
+                <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                  Về trang chủ
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">Phần I (ABCD)</div>
+                <div id="statPart1" class="text-lg font-bold text-slate-800 mt-0.5">0/0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">Phần II (Ý Đúng/Sai)</div>
+                <div id="statPart2" class="text-lg font-bold text-slate-800 mt-0.5">0/0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">Thời gian làm</div>
+                <div id="statTime" class="text-lg font-bold text-slate-800 mt-0.5">00:00</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">Tỉ lệ chính xác</div>
+                <div id="statPercent" class="text-lg font-bold text-emerald-600 mt-0.5">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Questions List Container -->
+          <div id="questionsContainer" class="space-y-5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Bottom Submit Button -->
+          <div id="bottomActionBar" class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+            <span class="text-sm text-slate-500">Kiểm tra kỹ các câu chưa làm trước khi nộp bài.</span>
+            <button onclick="confirmSubmit()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+              Nộp bài & Xem điểm
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Question Palette -->
+        <aside class="w-full lg:w-80 lg:sticky lg:top-20 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-bold text-slate-800 text-sm">Bảng điều hướng câu hỏi</h3>
+            <span id="progressCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/0</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Chưa làm</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Đã chọn</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Đúng</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Sai / Chưa đủ</div>
+          </div>
+
+          <!-- Grid of numbers -->
+          <div id="paletteGrid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[55vh] overflow-y-auto pr-1">
+            <!-- Buttons populated by JS -->
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CUSTOM MODAL (NO alert/confirm) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+      <p id="modalBody" class="text-sm text-slate-600 leading-relaxed">Nội dung xác nhận...</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="modalCancel" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Hủy</button>
+        <button id="modalConfirm" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU NGÂN HÀNG CÂU HỎI LỊCH SỬ 11 - HỌC KÌ I (ĐẦY ĐỦ 8 BÀI)
+    // =========================================================================
+    // Cấu trúc mỗi câu hỏi:
+    // - id: định danh duy nhất
+    // - type: 'mc' (Multiple Choice 4 lựa chọn) hoặc 'tf' (True/False 4 ý a,b,c,d)
+    // - q: Nội dung câu hỏi / đoạn tư liệu
+    // - options: Mảng 4 lựa chọn (với 'mc')
+    // - ans: Index đáp án đúng 0..3 (với 'mc')
+    // - statements: Mảng 4 nhận định (với 'tf')
+    // - tfAns: Mảng 4 boolean [true/false, ...] (với 'tf')
+    // - note: Giải thích ngắn gọn
+
+    const LESSONS_DATA = [
+      {
+        id: 1,
+        code: "BÀI 1",
+        title: "Một số vấn đề chung về cách mạng tư sản",
+        questions: [
+          { id: "b1_1", type: "mc", q: "Câu 1. Nội dung nào sau đây là tiền đề về kinh tế dẫn đến sự bùng nổ và thắng lợi của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX?", options: ["Quan hệ sản xuất tư bản chủ nghĩa thay thế hoàn toàn quan hệ phong kiến.", "Giai cấp tư sản và đồng minh có thế lực rất lớn cả về kinh tế và chính trị.", "Những rào cản của chế độ phong kiến kìm hãm kinh tế tư bản chủ nghĩa.", "Triết học Ánh sáng ra đời, thức tỉnh, dọn đường cho quần chúng đấu tranh."], ans: 2, note: "Kinh tế tư bản chủ nghĩa ra đời nhưng bị chế độ phong kiến, thực dân kìm hãm (tiền đề kinh tế)." },
+          { id: "b1_2", type: "mc", q: "Câu 2. Nội dung nào sau đây là tiền đề về chính trị dẫn đến sự bùng nổ và thắng lợi của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX?", options: ["Quan hệ sản xuất tư bản chủ nghĩa thay thế hoàn toàn quan hệ phong kiến.", "Giai cấp tư sản và đồng minh có thế lực rất lớn cả về kinh tế và chính trị.", "Triết học Ánh sáng ra đời, thức tỉnh, dọn đường cho quần chúng đấu tranh.", "Chế độ cai trị của nhà nước phong kiến, gây ra sự bất mãn trong xã hội."], ans: 3, note: "Chính sách cai trị hà khắc của nhà nước phong kiến/thực dân gây bất mãn sâu sắc." },
+          { id: "b1_3", type: "mc", q: "Câu 3. Nội dung nào sau đây là tiền đề về xã hội dẫn đến sự bùng nổ và thắng lợi của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX?", options: ["Quan hệ sản xuất tư bản chủ nghĩa thay thế hoàn toàn quan hệ phong kiến.", "Giai cấp tư sản và đồng minh có thế lực rất lớn cả về kinh tế và chính trị.", "Triết học Ánh sáng ra đời, thức tỉnh, dọn đường cho quần chúng đấu tranh.", "Mâu thuẫn giữa giai cấp tư sản với quý tộc phong kiến ngày càng sâu sắc."], ans: 3, note: "Mâu thuẫn giai cấp trong xã hội (tư sản, quần chúng nhân dân với phong kiến) ngày càng gay gắt." },
+          { id: "b1_4", type: "mc", q: "Câu 4. Ở Pháp (từ giữa thế kỉ XVI đến đầu thế kỉ XX) nền tảng của hệ tư tưởng dân chủ tư sản chính là", options: ["cải cách tôn giáo.", "văn hóa Phục hưng.", "thuyết Kinh tế học cổ điển.", "triết học Ánh sáng."], ans: 3, note: "Triết học Ánh sáng ở Pháp thế kỉ XVIII là nền tảng hệ tư tưởng dọn đường cho cách mạng." },
+          { id: "b1_5", type: "mc", q: "Câu 5. Tiền đề về xã hội của cuộc Cách mạng tư sản Pháp (cuối thế kỉ XVIII) là mâu thuẫn giữa", options: ["quần chúng nhân dân với nhà nước quân chủ lập hiến.", "đẳng cấp thứ ba với các đẳng cấp Tăng lữ và Quý tộc.", "nhân dân thuộc địa với chính quyền thực dân xâm lược.", "giai cấp tư sản, quý tộc mới với giai cấp vô sản, nông dân."], ans: 1, note: "Xã hội Pháp phân chia 3 đẳng cấp: Đẳng cấp thứ ba (tư sản, nông dân, bình dân) mâu thuẫn với Tăng lữ và Quý tộc." },
+          { id: "b1_6", type: "mc", q: "Câu 6. Nội dung nào sau đây là tiền đề về kinh tế dẫn đến sự bùng nổ và thắng lợi của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX?", options: ["Quan hệ sản xuất tư bản chủ nghĩa thay thế hoàn toàn quan hệ phong kiến.", "Triết học Ánh sáng ra đời, thức tỉnh, dọn đường cho quần chúng đấu tranh.", "Giai cấp tư sản và đồng minh có thế lực rất lớn cả về kinh tế và chính trị.", "Kinh tế tư bản chủ nghĩa ra đời và phát triển trong lòng chế độ phong kiến."], ans: 3, note: "Sự nảy sinh và phát triển của kinh tế TBCN trong lòng xã hội phong kiến là tiền đề kinh tế." },
+          { id: "b1_7", type: "mc", q: "Câu 7. Kết quả chung của các cuộc cách mạng tư sản thời cận đại là", options: ["lật đổ chế độ phong kiến, thực dân và thiết lập chế độ tư bản chủ nghĩa.", "lật đổ chế độ phong kiến, thiết lập chế độ cộng hòa.", "lật đổ chế độ quân chủ chuyên chế, thiết lập chế độ quân chủ lập hiến.", "lật đổ sự thống trị của thực dân Anh, giành độc lập dân tộc."], ans: 0, note: "Kết quả chung nhất là lật đổ phong kiến/thực dân, xác lập quan hệ sản xuất và chế độ TBCN." },
+          { id: "b1_8", type: "mc", q: "Câu 8. Kết quả của các cuộc cách mạng tư sản Anh thời cận đại là gì?", options: ["Lật đổ chế độ phong kiến, thực dân và thiết lập chế độ tư bản chủ nghĩa.", "Lật đổ chế độ phong kiến, thiết lập chế độ cộng hòa.", "Lật đổ chế độ quân chủ chuyên chế, thiết lập chế độ quân chủ lập hiến.", "Lật đổ sự thống trị của thực dân Anh, giành độc lập dân tộc."], ans: 2, note: "Cách mạng tư sản Anh lật đổ quân chủ chuyên chế, thiết lập chế độ quân chủ lập hiến." },
+          { id: "b1_9", type: "mc", q: "Câu 9. Các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX thắng lợi có ý nghĩa quan trọng nào sau đây?", options: ["Lật đổ nền quân chủ chuyên chế tồn tại lâu đời.", "Giải quyết triệt để mọi yêu cầu của nông dân.", "Xóa bỏ được tình trạng áp bức trong xã hội.", "Đưa giai cấp công nhân lên nắm chính quyền."], ans: 0, note: "Thắng lợi của cách mạng tư sản đã lật đổ nền quân chủ chuyên chế tồn tại lâu đời." },
+          { id: "b1_10", type: "mc", q: "Câu 10. Các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX thắng lợi có ý nghĩa quan trọng nào sau đây?", options: ["Giải quyết triệt để mọi yêu cầu của nông dân.", "Mở đường cho chủ nghĩa tư bản phát triển.", "Xóa bỏ được tình trạng áp bức trong xã hội.", "Đưa giai cấp công nhân lên nắm chính quyền."], ans: 1, note: "Mở đường cho chủ nghĩa tư bản phát triển mạnh mẽ." },
+          { id: "b1_11", type: "mc", q: "Câu 11. Các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX thắng lợi có ý nghĩa quan trọng nào sau đây?", options: ["Giải quyết triệt để mọi yêu cầu của nông dân.", "Xóa bỏ được tình trạng áp bức trong xã hội.", "Thúc đẩy lực lượng sản xuất phát triển.", "Đưa giai cấp công nhân lên nắm chính quyền."], ans: 2, note: "Giải phóng sức sản xuất, thúc đẩy lực lượng sản xuất phát triển." },
+          { id: "b1_12", type: "mc", q: "Câu 12. Các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX thắng lợi có ý nghĩa quan trọng nào sau đây?", options: ["Giải quyết triệt để mọi yêu cầu của nông dân.", "Xóa bỏ được tình trạng áp bức trong xã hội.", "Đưa giai cấp công nhân lên nắm chính quyền.", "Tạo ra nền dân chủ tư sản và nhà nước dân chủ."], ans: 3, note: "Xác lập nền dân chủ tư sản và nhà nước pháp quyền tư sản." },
+          { id: "b1_13", type: "mc", q: "Câu 13. Một trong những mục tiêu của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX là", options: ["mở đường cho tư bản chủ nghĩa phát triển.", "đưa giai cấp công nhân lên nắm chính quyền.", "xóa bỏ triệt để những mâu thuẫn trong xã hội.", "xác lập sự thống trị của chủ nghĩa thực dân."], ans: 0, note: "Mục tiêu của cách mạng tư sản là xóa bỏ rào cản, mở đường cho CNTB phát triển." },
+          { id: "b1_14", type: "mc", q: "Câu 14. Đâu là mục tiêu của cuộc cách mạng tư sản Pháp cuối thế kỉ XVIII?", options: ["Lật đổ chế độ phong kiến đứng đầu vua Sác-lơ I.", "Lật đổ ách thống trị của thực dân Anh.", "Lật đổ chế độ phong kiến đứng đầu vua Lu-i XVI.", "Thiết lập chính quyền của giai cấp tư sản và chủ nô."], ans: 2, note: "Cách mạng Pháp cuối thế kỉ XVIII lật đổ chế độ quân chủ chuyên chế đứng đầu là vua Lu-i XVI." },
+          { id: "b1_15", type: "mc", q: "Câu 15. Đâu không phải là mục tiêu của các cuộc cách mạng tư sản?", options: ["Lật đổ chế độ phong kiến, thực dân cùng tàn tích của nó.", "Tạo điều kiện cho sự phát triển của nền kinh tế tư bản chủ nghĩa.", "Thiết lập nền thống trị của giai cấp tư sản.", "Mở ra thời đại mới: thời đại thắng lợi của chủ nghĩa xã hội."], ans: 3, note: "Mở ra thời đại thắng lợi của CNXH là mục tiêu của cách mạng vô sản." },
+          { id: "b1_16", type: "mc", q: "Câu 16. Đâu là nhiệm vụ cơ bản của các cuộc cách mạng tư sản ở thế kỉ XVI - XVIII?", options: ["Dân tộc và dân chủ.", "Dân tộc và nhân dân.", "Độc lập và tự do.", "Dân chủ và độc lập."], ans: 0, note: "Hai nhiệm vụ cơ bản của cách mạng tư sản là nhiệm vụ dân tộc và nhiệm vụ dân chủ." },
+          { id: "b1_17", type: "mc", q: "Câu 17. Một trong những nhiệm vụ của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX là", options: ["đưa giai cấp công nhân lên nắm quyền.", "xóa bỏ triệt để mâu thuẫn trong xã hội.", "xác lập sự thống trị của chủ nghĩa thực dân.", "xóa bỏ tình trạng phong kiến cát cứ."], ans: 3, note: "Nhiệm vụ dân tộc: xóa bỏ tình trạng phong kiến cát cứ, thống nhất thị trường." },
+          { id: "b1_18", type: "mc", q: "Câu 18. Nội dung nào phản ánh không đúng về nhiệm vụ dân chủ trong các cuộc cách mạng tư sản?", options: ["Xóa bỏ chế độ phong kiến chuyên chế.", "Thống nhất thị trường, tạo thành quốc gia dân tộc.", "Xác lập nền dân chủ tư sản.", "Đem lại quyền tự do chính trị, kinh tế cho người dân."], ans: 1, note: "Thống nhất thị trường, tạo thành quốc gia dân tộc thuộc về nhiệm vụ dân tộc, không phải nhiệm vụ dân chủ." },
+          { id: "b1_19", type: "mc", q: "Câu 19. Lực lượng nào sau đây là lãnh đạo của cuộc cách mạng tư sản Anh?", options: ["Tư sản và chủ nô.", "Tư sản và quý tộc mới.", "Quần chúng nhân dân.", "Tư sản và vô sản."], ans: 1, note: "Cách mạng tư sản Anh do liên minh giai cấp tư sản và quý tộc mới lãnh đạo." },
+          { id: "b1_20", type: "mc", q: "Câu 20. Lực lượng nào sau đây không phải là lãnh đạo của các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX?", options: ["Giai cấp tư sản.", "Quý tộc mới.", "Quý tộc tư sản hóa.", "Giai cấp công nhân."], ans: 3, note: "Giai cấp công nhân là động lực cách mạng, không phải giai cấp lãnh đạo cách mạng tư sản." },
+          { id: "b1_21", type: "mc", q: "Câu 21. Trong các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX, động lực quyết định thắng lợi của cách mạng là", options: ["mục tiêu của cách mạng.", "kết quả cuối cùng.", "quần chúng nhân dân.", "phương pháp đấu tranh."], ans: 2, note: "Quần chúng nhân dân (nông dân, công nhân, bình dân...) là động lực quyết định thắng lợi." },
+          { id: "b1_22", type: "mc", q: "Câu 22. Cuộc cách mạng tư sản Pháp (cuối thế kỷ XVIII) và cách mạng tư sản Anh (thế kỷ XVII) có điểm khác biệt nào sau đây?", options: ["Tính chất triệt để của cuộc cách mạng tư sản.", "Tạo điều kiện cho kinh tế tư bản phát triển.", "Do giai cấp tư sản và quý tộc mới lãnh đạo.", "Xóa bỏ phong kiến, thiết lập quân chủ lập hiến."], ans: 0, note: "Cách mạng Pháp là cuộc cách mạng tư sản triệt để nhất, khác với sự thỏa hiệp của cách mạng Anh." },
+          { id: "b1_23", type: "mc", q: "Câu 23. Điểm khác nhau giữa cuộc Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ cuối thế kỷ XVIII với cuộc cách mạng tư sản Anh là gì?", options: ["Động lực cách mạng là quần chúng nhân dân.", "Là cuộc chiến tranh giải phóng dân tộc.", "Giai cấp tư sản tham gia lãnh đạo cách mạng.", "Diễn ra dưới hình thức thống nhất đất nước."], ans: 1, note: "Chiến tranh giành độc lập ở Bắc Mỹ diễn ra dưới hình thức một cuộc chiến tranh giải phóng dân tộc." },
+          { id: "b1_24", type: "mc", q: "Câu 24. Cách mạng tư sản Pháp (cuối thế kỉ XVIII) được đánh giá là cuộc cách mạng tư sản triệt để nhất thời cận đại vì lí do nào sau đây?", options: ["Giai cấp tư sản lãnh đạo liên minh với quý tộc lãnh đạo quần chúng nhân dân.", "Lật đổ chế độ phong kiến chuyên chế và nhân dân được làm chủ đất nước.", "Giải quyết vấn đề ruộng đất cho nông dân và thực hiện các quyền bình đẳng.", "Các nhiệm vụ của một cuộc cách mạng tư sản đã được giải quyết triệt để."], ans: 2, note: "Cách mạng Pháp đã giải quyết được vấn đề ruộng đất cho nông dân, xóa bỏ tận gốc chế độ phong kiến." },
+          { id: "b1_25", type: "mc", q: "Câu 25. Các cuộc cách mạng tư sản thời cận đại tuy có nhiều điểm khác nhau nhưng đều", options: ["dẫn đến sự xác lập quan hệ sản xuất tư bản chủ nghĩa.", "tạo ra một nền dân chủ, tự do thực sự.", "lật đổ chế độ phong kiến, thiết lập nền cộng hòa.", "tạo ra một lực lượng sản xuất nhiều hơn và đồ sộ hơn."], ans: 0, note: "Điểm chung của các cuộc cách mạng tư sản là mở đường, xác lập quan hệ sản xuất TBCN." },
+          {
+            id: "b1_26",
+            type: "tf",
+            q: "Câu 26. Cho đoạn tư liệu sau đây:\n“Tuyên ngôn Độc lập là một văn kiện có ý nghĩa lịch sử trọng đại. Lần đầu tiên, các quyền con người và quyền công dân được chính thức công bố trước toàn thể nhân loại. Nguyên tắc về chủ quyền của nhân dân được đề cao như một sự thách thức đối với thực dân Anh ở Bắc Mĩ cũng như chế độ quân chủ chuyên chế đang thống trị khắp lục địa châu Âu. Nhưng tuyên ngôn cũng không đề cập đến việc xóa bỏ chế độ nô lệ cùng việc bóc lột giai cấp công nhân và nhân dân lao động”.",
+            statements: [
+              "a) Đây là bản “Tuyên ngôn Độc lập năm 1776” của nước Mỹ.",
+              "b) Tuyên ngôn Độc lập của Mĩ đã mang lại tự do, bình đẳng và hạnh phúc thực sự cho toàn thể nhân dân lao động.",
+              "c) Tuyên ngôn Độc lập vừa thể hiện tư tưởng tiến bộ của giai cấp tư sản, vừa phản ánh giới hạn lịch sử của nó, khi chưa đề cập đến quyền bình đẳng thực sự cho nô lệ và nhân dân lao động.",
+              "d) Mọi cuộc cách mạng muốn đạt đến tự do, bình đẳng, hạnh phúc thực sự cho nhân dân, phải gắn liền giải phóng dân tộc với giải phóng con người, giai cấp và xã hội."
+            ],
+            tfAns: [true, false, true, true],
+            note: "Ý b) Sai vì Tuyên ngôn Độc lập Mỹ không xóa bỏ chế độ nô lệ và vẫn duy trì sự bóc lột nhân dân lao động."
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: "BÀI 2",
+        title: "Sự xác lập và phát triển của chủ nghĩa tư bản",
+        questions: [
+          { id: "b2_1", type: "mc", q: "Câu 1. Từ đầu thế kỉ XIX, để đáp ứng nhu cầu ngày càng cao về nguyên liệu và nhân công các nước tư bản phương Tây đã tăng cường", options: ["hợp tác và mở rộng đầu tư.", "thu hút vốn đầu tư bên ngoài.", "xâm lược và mở rộng thuộc địa.", "đổi mới hình thức kinh doanh."], ans: 2, note: "Các nước tư bản tăng cường xâm lược, mở rộng thuộc địa để vơ vét nguyên liệu, nhân công và thị trường." },
+          { id: "b2_2", type: "mc", q: "Câu 2. Cuối thế kỉ XIX – đầu thế kỉ XX, các nước tư bản chủ nghĩa đã chuyển sang giai đoạn", options: ["tự do cạnh tranh.", "cải cách đất nước.", "đế quốc chủ nghĩa.", "chủ nghĩa phát xít."], ans: 2, note: "Cuối thế kỉ XIX - đầu thế kỉ XX, CNTB chuyển từ tự do cạnh tranh sang độc quyền (đế quốc chủ nghĩa)." },
+          { id: "b2_3", type: "mc", q: "Câu 3. Chủ nghĩa đế quốc ra đời từ cuối thế kỉ XIX đầu thế kỉ XX là hệ quả trực tiếp của quá trình", options: ["xâm lược thuộc địa.", "giao lưu buôn bán.", "mở rộng thị trường.", "hợp tác kinh tế."], ans: 0, note: "Chủ nghĩa đế quốc là hệ quả trực tiếp của quá trình xâm lược thuộc địa nhằm tìm kiếm thị trường, lợi nhuận." },
+          { id: "b2_4", type: "mc", q: "Câu 4. Chủ nghĩa đế quốc tiến hành xâm lược thuộc địa nhằm mục đích nào sau đây?", options: ["Tìm kiếm thị trường, thu lợi nhuận và đầu tư tư bản ở nước ngoài.", "Giúp đỡ kinh tế và khai hóa văn minh cho các nước chậm phát triển.", "Di dân sang các nước chậm phát triển, giải quyết khủng hoảng dân số.", "Thúc đẩy sự giao lưu kinh tế và văn hóa giữa các quốc gia, dân tộc."], ans: 0, note: "Mục đích cốt lõi là tìm kiếm thị trường, nguyên liệu, nhân công và đầu tư tư bản thu lợi nhuận." },
+          { id: "b2_5", type: "mc", q: "Câu 5. Cho đến cuối thế kỉ XIX, các nước đế quốc chủ nghĩa đã thiết lập hệ thống thuộc địa rộng khắp ở", options: ["châu Âu, châu Mỹ và khu vực Tây Âu.", "châu Âu, châu Úc và khu vực Bắc Mỹ.", "châu Á, châu Phi và khu vực Mỹ La-tinh.", "châu Mỹ, Tây Âu và khu vực Đông Âu."], ans: 2, note: "Hệ thống thuộc địa của chủ nghĩa đế quốc trải rộng khắp châu Á, châu Phi và Mỹ La-tinh." },
+          { id: "b2_6", type: "mc", q: "Câu 6. Nội dung nào sau đây tạo cơ sở cho bước chuyển biến của chủ nghĩa tư bản từ tự do cạnh tranh sang giai đoạn độc quyền?", options: ["Quá trình hợp tác ở các nước tư bản.", "Sự phát triển của các tổ chức độc quyền.", "Nhiều trung tâm kinh tế - tài chính ra đời.", "Sự ra đời nhiều tổ chức liên kết khu vực."], ans: 1, note: "Sự tập trung sản xuất và tư bản dẫn đến sự ra đời và chi phối của các tổ chức độc quyền." },
+          { id: "b2_7", type: "mc", q: "Câu 7. Sự phát triển của toàn bộ nền kinh tế tư bản chủ nghĩa (từ cuối thế kỉ XIX đầu thế kỉ XX) chịu sự chi phối của", options: ["các công ty vừa và nhỏ.", "các tổ chức độc quyền.", "kinh tế tư nhân.", "tình hình chính trị các nước."], ans: 1, note: "Các tổ chức độc quyền (Các-ten, Xanh-đi-ca, Tờ-rớt) chi phối toàn bộ đời sống kinh tế." },
+          { id: "b2_8", type: "mc", q: "Câu 8. Thuật ngữ: “chủ nghĩa tư bản hiện đại” dùng để chỉ sự phát triển của chủ nghĩa tư bản trong giai đoạn", options: ["trước Chiến tranh thế giới thứ hai.", "sau Chiến tranh thế giới thứ hai đến nay.", "sau Chiến tranh thế giới thứ nhất đến nay.", "trước Chiến tranh thế giới thứ nhất."], ans: 1, note: "Chủ nghĩa tư bản hiện đại là giai đoạn phát triển từ sau Chiến tranh thế giới thứ hai (1945) đến nay." },
+          { id: "b2_9", type: "mc", q: "Câu 9. Lĩnh vực nào sau đây là tiềm năng phát triển của chủ nghĩa tư bản hiện đại?", options: ["Quân sự, văn hóa.", "Văn hóa – giáo dục.", "Chính trị, ngoại giao.", "Khoa học – công nghệ."], ans: 3, note: "Tiềm năng nổi bật của CNTB hiện đại là trình độ khoa học – công nghệ tiên tiến." },
+          { id: "b2_10", type: "mc", q: "Câu 10. Nội dung nào sau đây là tiềm năng phát triển của chủ nghĩa tư bản hiện đại?", options: ["Kinh nghiệm quản lí.", "Liên minh quân sự.", "Liên kết khu vực.", "Hợp tác quốc tế."], ans: 0, note: "CNTB hiện đại có bề dày kinh nghiệm quản lí kinh tế, khả năng tự điều chỉnh và thích nghi." },
+          { id: "b2_11", type: "mc", q: "Câu 11. Nội dung nào sau đây là thách thức mà chủ nghĩa tư bản hiện đại phải đối mặt?", options: ["Sự phát triển mạnh mẽ của khoa học – công nghệ.", "Sự sáp nhập của các công ty độc quyền lũng đoạn.", "Sự vươn lên mạnh mẽ của các nước đang phát triển.", "Khủng hoảng kinh tế, tài chính mang tính toàn cầu."], ans: 3, note: "CNTB hiện đại thường xuyên đối mặt với khủng hoảng kinh tế, tài chính toàn cầu, bất bình đẳng xã hội." },
+          { id: "b2_12", type: "mc", q: "Câu 12. Nhờ đâu mà Nhật Bản từ một nước phong kiến trở thành một nước tư bản chủ nghĩa?", options: ["Đi theo con đường tư bản chủ nghĩa ở châu Âu.", "Ảnh hưởng của cách mạng công nghiệp châu Âu.", "Nhờ cuộc duy tân Minh Trị năm 1868.", "Nhờ đánh bại đế quốc Mạc phủ ở Nhật Bản."], ans: 2, note: "Cuộc Duy tân Minh Trị năm 1868 đã đưa Nhật Bản thoát khỏi nguy cơ thuộc địa và phát triển theo con đường TBCN." },
+          { id: "b2_13", type: "mc", q: "Câu 13. Nguyên nhân thúc đẩy nền kinh tế tư bản chủ nghĩa phát triển mạnh mẽ từ cuối thế kỉ XIX – đầu thế kỉ XX là", options: ["các nước thuộc địa đã giành được độc lập.", "đời sống của nhân dân ngày càng được cải thiện.", "áp dụng nhiều thành tựu khoa học- kĩ thuật vào sản xuất.", "tình hình chính trị- xã hội ở các nước ổn định."], ans: 2, note: "Việc ứng dụng các phát minh khoa học – kĩ thuật cuối thế kỉ XIX thúc đẩy kinh tế tăng trưởng vượt bậc." },
+          { id: "b2_14", type: "mc", q: "Câu 14. “Sự kết hợp giữa sức mạnh kinh tế của các tổ chức độc quyền tư nhân với sức mạnh chính trị của nhà nước” là biểu hiện chính của", options: ["chủ nghĩa tư bản tự do cạnh tranh.", "chủ nghĩa tư bản hiện đại.", "kinh tế tư bản tư nhân.", "chủ nghĩa tư bản độc quyền."], ans: 1, note: "Chủ nghĩa tư bản độc quyền nhà nước là đặc trưng cơ bản của chủ nghĩa tư bản hiện đại." },
+          { id: "b2_15", type: "mc", q: "Câu 15. Trong các nội dung dưới đây nội dung nào gắn với tiềm năng của chủ nghĩa tư bản hiện đại?", options: ["Có khả năng điều chỉnh để tồn tại và phát triển.", "Có ưu thế về thị trường ở các nước thuộc địa.", "Có khả năng thích nghi với những biến động của thế giới về tài chính.", "Có các trung tâm kinh tế tài chính lớn nhất thế giới."], ans: 0, note: "Khả năng tự điều chỉnh và thích nghi là một trong những tiềm năng lớn giúp CNTB hiện đại tồn tại và phát triển." },
+          { id: "b2_16", type: "mc", q: "Câu 16. Nội dung nào sau đây phản ánh không đúng đặc điểm của chủ nghĩa tư bản độc quyền?", options: ["Tập trung sản xuất và hình thành độc quyền.", "Hình thành các tổ chức độc quyền quốc tế.", "Đầu tư, hợp tác với các nước đang phát triển.", "Tăng cường phân chia lãnh thổ thế giới."], ans: 2, note: "CNTB độc quyền (cuối XIX - đầu XX) gắn với xâm lược, phân chia thuộc địa chứ không phải hợp tác bình đẳng với các nước đang phát triển." },
+          { id: "b2_17", type: "mc", q: "Câu 17. Nội dung nào sau đây phản ánh đúng về bản chất chủ nghĩa tư bản hiện đại?", options: ["Luôn tìm cách xóa bỏ sự chênh lệch giàu nghèo và những bất công xã hội.", "Theo đuổi lợi nhuận là mục tiêu cao nhất và cuối cùng của các nhà tư bản.", "Đầu tư, hợp tác nhằm mục tiêu thúc đẩy sự phát triển kinh tế toàn cầu.", "Không ngừng đấu tranh đòi quyền lợi chính đáng cho người lao động."], ans: 1, note: "Dù có điều chỉnh, bản chất cốt lõi của CNTB vẫn là chế độ tư hữu tư bản và theo đuổi lợi nhuận tối đa." },
+          { id: "b2_18", type: "mc", q: "Câu 18. Nội dung nào sau đây không phải là thách thức mà chủ nghĩa tư bản hiện đại đang phải đối mặt?", options: ["Khủng hoảng kinh tế, tài chính.", "Sự chênh lệch giàu nghèo.", "Tốc độ phát triển kinh tế toàn cầu.", "Tệ nạn xã hội, phân biệt chủng tộc."], ans: 2, note: "Tốc độ phát triển kinh tế toàn cầu không phải là thách thức nội tại của CNTB hiện đại." },
+          { id: "b2_19", type: "mc", q: "Câu 19. Việt Nam có thể học tập bài học kinh nghiệm nào từ cuộc Duy tân Minh Trị ở Nhật Bản (1868) để vận dụng trong công cuộc đổi mới đất nước ta hiện nay?", options: ["Xóa bỏ cái cũ, tiếp nhận, học hỏi những nội dung tiến bộ, thành tựu khoa học kĩ thuật hiện đại của thế giới.", "Dựa vào sức mạnh của khối đoàn kết toàn dân để tiến hành thành công công cuộc đổi mới đất nước.", "Tiếp nhận, học hỏi cái tiến bộ của thế giới, thay đổi cái cũ cho phù hợp với điều kiện của đất nước.", "Kêu gọi vốn đầu tư nước ngoài để khai thác và sử dụng hợp lí nguồn tài nguyên cho công cuộc đổi mới."], ans: 2, note: "Bài học cốt lõi từ Nhật Bản là biết tiếp thu có chọn lọc tinh hoa thế giới và cải cách phù hợp với thực tiễn đất nước." },
+          { id: "b2_20", type: "mc", q: "Câu 20. Từ lịch sử phát triển của chủ nghĩa tư bản, việc đánh giá tiềm năng thích ứng của thể chế này trong bối cảnh hiện nay cần dựa trên cơ sở nào?", options: ["Khả năng tự điều chỉnh chính sách, ứng dụng khoa học – công nghệ để mở rộng lực lượng sản xuất.", "Sự xóa bỏ hoàn toàn chế độ tư hữu và xác lập sở hữu toàn dân về tư liệu sản xuất.", "Việc chấm dứt triệt để các cuộc khủng hoảng kinh tế chu kỳ và giải quyết bóc lột giai cấp.", "Khả năng hòa nhập hoàn toàn vào hệ thống các nước xã hội chủ nghĩa trên toàn thế giới."], ans: 0, note: "Khả năng tự điều chỉnh chính sách và đi đầu trong cách mạng khoa học công nghệ giúp CNTB thích ứng." },
+          {
+            id: "b2_21",
+            type: "tf",
+            q: "Câu 21. Cho đoạn tư liệu sau đây:\n“Việc sử dụng lò Bét-xơ-me và lò Mác-tanh đánh dấu một bước cách mạng trong ngành luyện kim, đưa sản lượng thép tăng từ 250 nghìn tấn năm 1870 lên 28,3 triệu tấn năm 1900. Nhờ đó, thép được sử dụng rộng rãi trong sản xuất như chế tạo máy, đường ray, tàu biển, các công trình xây dựng....”.\n(Vũ Dương Ninh, Nguyễn Văn Hồng, Đại cương Lịch sử thế giới cận đại, Tập 1, NXB Giáo dục, Hà Nội, 1997, tr.266)",
+            statements: [
+              "a) Việc sử dụng lò Bét-xơ-me và lò Mác-tanh không đưa sản lượng thép tăng nhanh ở Châu Âu.",
+              "b) Nhờ sử dụng các loại lò mới, ngành luyện kim phát triển mạnh nhưng không tác động gì đến các ngành công nghiệp khác.",
+              "c) Nhờ sự gia tăng sản lượng thép, các quốc gia tư bản phương Tây đẩy nhanh quá trình công nghiệp hóa, tạo nền tảng cho sự bành trướng kinh tế và quân sự cuối thế kỷ XIX.",
+              "d) Sự phát triển của ngành luyện kim là một động lực thúc đẩy tăng trưởng kinh tế và sức mạnh quốc gia."
+            ],
+            tfAns: [false, false, true, true],
+            note: "Ý a) và b) sai vì sản lượng thép tăng vọt từ 250 nghìn tấn lên 28,3 triệu tấn và thúc đẩy mạnh mẽ chế tạo máy, đường sắt, đóng tàu..."
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: "BÀI 3",
+        title: "Sự hình thành Liên bang Cộng hòa xã hội chủ nghĩa Xô viết",
+        questions: [
+          { id: "b3_1", type: "mc", q: "Câu 1. Đại hội Xô viết toàn Nga lần Thứ hai, khai mạc đêm 25/10/1917 tại Điện Xmô-nưi đã ra tuyên bố", options: ["ban hành “Chính sách Cộng sản thời chiến”.", "phát động cuộc chiến đấu chống “thù trong giặc ngoài”.", "thông qua “Chính sách kinh tế mới” do Lê-nin soạn thảo.", "tuyên bố thành lập Chính quyền Xô viết do Lê-nin đứng đầu."], ans: 3, note: "Đêm 25/10/1917, Đại hội Xô viết toàn Nga lần II tuyên bố thành lập Chính quyền Xô viết do V.I. Lê-nin đứng đầu." },
+          { id: "b3_2", type: "mc", q: "Câu 2. Thắng lợi nào sau đây dẫn đến sự ra đời của Nhà nước xã hội chủ nghĩa đầu tiên trên thế giới?", options: ["Cách mạng tháng Hai (1917) ở Nga.", "Cách mạng tháng Mười Nga (1917).", "Cách mạng Nga năm 1905 - 1907.", "Công xã Pa-ri năm 1871 ở Pháp."], ans: 1, note: "Cách mạng tháng Mười Nga (1917) đưa đến sự ra đời của Nhà nước XHCN đầu tiên trên thế giới." },
+          { id: "b3_3", type: "mc", q: "Câu 3. Quốc gia nào sau đây là nhà nước chuyên chính vô sản đầu tiên trên thế giới?", options: ["Bồ Đào Nha.", "Pháp.", "Liên Xô.", "Mĩ."], ans: 2, note: "Nước Nga Xô viết (sau là Liên Xô) là nhà nước chuyên chính vô sản đầu tiên trên thế giới." },
+          { id: "b3_4", type: "mc", q: "Câu 4. Một trong những nước cộng hoà đầu tiên gia nhập Liên bang Cộng hoà xã hội chủ nghĩa Xô viết vào năm 1922 là", options: ["Nga.", "Nhật Bản.", "Campuchia.", "Lào."], ans: 0, note: "4 nước cộng hòa đầu tiên gia nhập Liên bang Xô viết năm 1922 là Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ." },
+          { id: "b3_5", type: "mc", q: "Câu 5. Để giữ vững chính quyền Xô viết, chiến đấu chống thù trong giặc ngoài (từ 1918 đến 1921), các nước Cộng hòa Xô viết đã làm gì?", options: ["Xây dựng lực lượng quân đội mạnh.", "Đoàn kết, giúp đỡ lẫn nhau.", "Ra sức phát triển kinh tế tự chủ của mỗi quốc gia.", "Nhận viện trợ từ các nước tư bản bên ngoài."], ans: 1, note: "Các nước Cộng hòa Xô viết đã liên minh, đoàn kết, giúp đỡ lẫn nhau để đánh thắng thù trong giặc ngoài." },
+          { id: "b3_6", type: "mc", q: "Câu 6. Sau khi chiến đấu hoàn thành nhiệm vụ chống thù trong giặc ngoài (từ 1918 đến 1921), các nước Cộng hòa Xô viết tiếp tục thực hiện nhiệm vụ", options: ["liên kết để nhận viện trợ từ bên ngoài.", "khôi phục kinh tế, xây dựng chủ nghĩa xã hội.", "độc lập với nhau để phát huy sức mạnh của mỗi dân tộc.", "cạnh tranh và hợp tác về kinh tế giữa các nước với nhau."], ans: 1, note: "Sau năm 1921, nhiệm vụ trọng tâm là khôi phục kinh tế, xây dựng CNXH và bảo vệ đất nước." },
+          { id: "b3_7", type: "mc", q: "Câu 7. Tư tưởng chỉ đạo của Lê-nin trong việc thành lập Liên bang Cộng hòa xã hội chủ nghĩa Xô viết năm 1922 là", options: ["bình đẳng về mọi mặt.", "phân biệt về tôn giáo.", "cưỡng ép về văn hóa.", "phân biệt về sắc tộc."], ans: 0, note: "Lê-nin chủ trương thành lập Liên bang trên nguyên tắc tự nguyện và bình đẳng về mọi mặt giữa các dân tộc." },
+          { id: "b3_8", type: "mc", q: "Câu 8. Liên bang Cộng hoà xã hội chủ nghĩa Xô viết được thành lập năm 1922 trong bối cảnh nào?", options: ["Các nước cộng hòa Xô viết phát triển không đồng đều về kinh tế.", "Mâu thuẫn giữa các dân tộc Nga với chế độ Nga Hoàng gay gắt.", "Các nước cộng hòa Xô Viết có sự thống nhất về chính sách phát triển.", "Mâu thuẫn giữa nước Nga với các nước cộng hòa Xô viết gay gắt."], ans: 0, note: "Năm 1922, các nước cộng hòa Xô viết có sự phát triển không đồng đều về kinh tế, văn hóa, cần hợp sức để xây dựng CNXH." },
+          { id: "b3_9", type: "mc", q: "Câu 9. Tháng 12-1922, Đại hội lần thứ nhất các Xô viết toàn Liên bang quyết định", options: ["thành lập Liên bang cộng hòa xã hội chủ nghĩa Xô viết.", "nước Nga Xô viết rút khỏi chiến tranh thế giới.", "lật đổ hoàn toàn chế độ Nga Hoàng Nicolai II.", "thành lập chế độ quân chủ chuyên chế ở Nga."], ans: 0, note: "Tháng 12/1922, Đại hội lần thứ nhất các Xô viết toàn Liên bang thông qua Tuyên ngôn thành lập Liên Xô." },
+          { id: "b3_10", type: "mc", q: "Câu 10. Hiến pháp năm 1924 được thông qua có ý nghĩa nào sau đây đối với Liên Xô?", options: ["Hoàn thành quá trình thành lập Nhà nước Liên Xô.", "Hoàn thành quá trình công nghiệp hoá xã hội chủ nghĩa.", "Đánh dấu chế độ xã hội chủ nghĩa bắt đầu xuất hiện trên thế giới.", "Đánh dấu chủ nghĩa xã hội đã trở thành hệ thống thế giới."], ans: 0, note: "Hiến pháp đầu tiên của Liên Xô (1/1924) hoàn thành quá trình thành lập Nhà nước Liên bang Xô viết." },
+          { id: "b3_11", type: "mc", q: "Câu 11. Sự kiện nào dưới đây là mốc đánh dấu quá trình thành lập nhà nước Liên bang Cộng hòa xã hội chủ nghĩa Xô viết đã hoàn thành?", options: ["nước Nga thực hiện chính sách Kinh tế mới (3/1921).", "bản Hiệp ước Liên bang được thông qua (12/1922).", "bản Hiến pháp đầu tiên của Liên Xô được thông qua (1/1924).", "Tuyên ngôn thành lập Liên bang Xô viết được thông qua (12/1922)."], ans: 2, note: "Tháng 1/1924, bản Hiến pháp đầu tiên của Liên Xô được thông qua, hoàn thành quá trình thành lập nhà nước." },
+          { id: "b3_12", type: "mc", q: "Câu 12. Đối với Liên Xô, sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết không có ý nghĩa nào sau đây?", options: ["Thể hiện sức mạnh đoàn kết, giúp đỡ nhau giữa các dân tộc Xô viết.", "Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.", "Tăng cường vị thế của Nhà nước Liên Xô trên trường quốc tế.", "Tạo tiền đề cho sự ra đời của hệ thống xã hội chủ nghĩa trên thế giới."], ans: 3, note: "Tạo tiền đề cho sự ra đời của hệ thống XHCN thế giới là ý nghĩa quốc tế, không phải ý nghĩa đối nội với Liên Xô." },
+          { id: "b3_13", type: "mc", q: "Câu 13. Nội dung nào sau đây phản ánh đúng sự ra đời của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết (Liên Xô) năm 1922?", options: ["Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.", "Phù hợp với xu thế phát triển chung của thế giới lúc bấy giờ.", "Chưa đáp ứng được nhiệm vụ cấp bách trong đấu tranh chống ngoại xâm.", "Chưa phù hợp với nguyện vọng các dân tộc trên đất nước Xô viết."], ans: 0, note: "Sự ra đời của Liên Xô phù hợp với lợi ích chung và nguyện vọng của các dân tộc Xô viết." },
+          { id: "b3_14", type: "mc", q: "Câu 14. Sự ra đời của Liên bang cộng hòa xã hội chủ nghĩa Xô viết không phải là", options: ["chứng minh cho học thuyết Mác – Lênin là đúng đắn, khoa học.", "nhà nước chuyên chính vô sản đầu tiên trên thế giới được thành lập.", "cổ vũ các dân tộc bị áp bức đứng lên đấu tranh tự giải phóng.", "tăng cường sức mạnh cho hệ thống tư bản chủ nghĩa."], ans: 3, note: "Liên Xô ra đời làm suy yếu và phá vỡ trận tuyến của chủ nghĩa tư bản chứ không tăng cường sức mạnh cho CNTB." },
+          { id: "b3_15", type: "mc", q: "Câu 15. Nội dung nào sau đây phản ánh đúng ý nghĩa quốc tế từ sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?", options: ["Làm thất bại ý đồ và hành động chia rẽ của các thế lực thù địch.", "Cổ vũ phong trào giải phóng dân tộc của các nước thuộc địa.", "Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.", "Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội."], ans: 1, note: "Cổ vũ mạnh mẽ phong trào cách mạng thế giới và phong trào giải phóng dân tộc ở các nước thuộc địa." },
+          { id: "b3_16", type: "mc", q: "Câu 16. Nội dung nào sau đây phản ánh đúng ý nghĩa quốc tế từ sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?", options: ["Thể hiện sức mạnh đoàn kết, giúp đỡ nhau giữa các dân tộc Xô viết.", "Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.", "Tạo điều kiện để các nước Cộng hòa phát triển kinh tế - xã hội.", "Trở thành biểu tượng và chỗ dựa cho phong trào cách mạng thế giới."], ans: 3, note: "Liên Xô trở thành biểu tượng và chỗ dựa tin cậy cho phong trào cách mạng thế giới." },
+          {
+            id: "b3_17",
+            type: "tf",
+            q: "Câu 17. Cho đoạn tư liệu sau đây:\n“Liên Xô là nhà nước chuyên chính vô sản đầu tiên, đã tỏ ra sức mạnh phi thường. Ngay từ khi mới thành lập, Liên Xô chẳng những đập tan được bọn phản cách mạng trong nước, mà còn đánh thắng cuộc can thiệp vũ trang của 14 nước đế quốc, chưa đầy 30 năm sau lại đánh thắng hoàn toàn bọn phát xít Đức – Ý – Nhật, chẳng những bảo vệ được nhà nước Xô Viết mình mà còn góp phần to lớn giải phóng nhiều nước khác, cứu cả loài người khỏi ách nô lệ của chủ nghĩa phát xít”.\n(Hồ Chí Minh, Cách mạng tháng Mười vĩ đại mở ra con đường giải phóng cho các dân tộc, trích trong: Hồ Chí Minh, Toàn tập, Tập 15, NXB Chính trị Quốc gia Sự thật, Hà Nội, 2011, tr.388 – 389)",
+            statements: [
+              "a) Liên Xô không phải là nhà nước chuyên chính vô sản đầu tiên trên thế giới.",
+              "b) Ngay từ khi mới thành lập, Liên Xô đã phải đương đầu với thù trong giặc ngoài nhưng vẫn giữ vững chính quyền cách mạng, chứng tỏ sức mạnh đoàn kết và niềm tin của nhân dân Xô Viết.",
+              "c) Chiến thắng phát xít Đức – Ý – Nhật của Liên Xô không chỉ bảo vệ đất nước mà còn góp phần cứu nhân loại khỏi thảm họa phát xít.",
+              "d) Từ tấm gương của Liên Xô, có thể rút ra bài học lịch sử: một dân tộc nếu có đường lối đúng đắn, tinh thần tự lực và đoàn kết, sẽ đủ sức vượt qua mọi thử thách để bảo vệ độc lập và xây dựng xã hội tiến bộ."
+            ],
+            tfAns: [false, true, true, true],
+            note: "Ý a) Sai vì tư liệu khẳng định rõ: 'Liên Xô là nhà nước chuyên chính vô sản đầu tiên'."
+          },
+          {
+            id: "b3_18",
+            type: "tf",
+            q: "Câu 18. Đọc đoạn tư liệu sau đây:\n\"Sự ra đời của Liên bang Xô viết là một sự kiện quan trọng. Sức mạnh của Nhà nước Xô viết được củng cố và tăng cường. Đồng thời, đó là thắng lợi của chính sách dân tộc theo chủ nghĩa Lê-nin, của tình hữu nghị anh em giữa các dân tộc trong quốc gia công nông đầu tiên trên thế giới. Lần đầu tiên trong lịch sử, loài người tiến bộ đã được thấy một con đường giải phóng đúng đắn vấn đề dân tộc, đó là thủ tiêu mọi bất bình đẳng dân tộc và xây dựng một cộng đồng anh em giữa các dân tộc”.\n(Nguyễn Anh Thái chủ biên, Lịch sử thế giới hiện đại, NXB Giáo dục, Hà Nội, 2006, tr 46 – 47)",
+            statements: [
+              "a) Sự ra đời của Liên bang Xô viết là một sự kiện quan trọng, góp phần củng cố và tăng cường sức mạnh của Nhà nước Xô viết.",
+              "b) Sự ra đời của Liên bang Xô viết là thắng lợi của chính sách dân tộc theo chủ nghĩa Lê-nin và thể hiện tình hữu nghị giữa các dân tộc trong quốc gia công nông.",
+              "c) Chính sách dân tộc đúng đắn là một trong những nhân tố quan trọng giúp củng cố sự đoàn kết và sức mạnh của nhà nước Xô viết.",
+              "d) Vấn đề dân tộc trên thế giới chỉ thực sự được giải quyết triệt để ở Liên bang Xô viết và không còn ý nghĩa thời sự trong giai đoạn sau."
+            ],
+            tfAns: [true, true, true, false],
+            note: "Ý d) Sai vì chính sách dân tộc của Liên Xô mở ra con đường giải phóng đúng đắn và vẫn mang ý nghĩa thời sự sâu sắc cho các giai đoạn sau."
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: "BÀI 4",
+        title: "Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        questions: [
+          { id: "b4_1", type: "mc", q: "Câu 1. Thắng lợi của Hồng quân Liên Xô đã tạo điều kiện cho sự ra đời của nhà nước dân chủ nhân dân ở các nước", options: ["Đông Âu.", "Tây Âu.", "Nam Âu.", "Bắc Âu."], ans: 0, note: "Hồng quân Liên Xô truy kích phát xít Đức đã tạo điều kiện thuận lợi cho nhân dân các nước Đông Âu nổi dậy giành chính quyền." },
+          { id: "b4_2", type: "mc", q: "Câu 2. Trong những năm 1944-1945, các nước Đông Âu nổi dậy giành chính quyền xuất phát từ điều kiện khách quan nào sau đây?", options: ["Nhật Bản đầu hàng Đồng minh.", "Chiến tranh thế giới thứ hai kết thúc.", "Chủ nghĩa phát xít bị tiêu diệt ở châu Á.", "Thất bại của chủ nghĩa phát xít ở châu Âu."], ans: 3, note: "Sự thất bại của phát xít Đức ở châu Âu trước sức tiến công của Hồng quân Liên Xô là điều kiện khách quan thuận lợi." },
+          { id: "b4_3", type: "mc", q: "Câu 3. Từ năm 1945 đến giữa những năm 70 của thế kỉ XX, quốc gia nào sau đây thực hiện chính sách giúp đỡ các nước xã hội chủ nghĩa?", options: ["Anh.", "Bru-nây.", "Liên Xô.", "Mĩ."], ans: 2, note: "Liên Xô là thành trì, chỗ dựa và tích cực giúp đỡ các nước XHCN anh em." },
+          { id: "b4_4", type: "mc", q: "Câu 4. Trước Chiến tranh thế giới thứ hai, quốc gia nào sau đây đi theo con đường xã hội chủ nghĩa?", options: ["Việt Nam.", "Liên Xô.", "Trung Quốc.", "Cu-ba."], ans: 1, note: "Trước CTTG II, chỉ có Liên Xô là nước xã hội chủ nghĩa duy nhất trên thế giới." },
+          { id: "b4_5", type: "mc", q: "Câu 5. Từ năm 1949 đến nửa đầu những năm 70 của thế kỉ XX, các nước Đông Âu đã", options: ["đạt được nhiều thành tựu trong xây dựng chủ nghĩa xã hội.", "thực hiện những nhiệm vụ của cách mạng dân chủ nhân dân.", "lâm vào suy thoái, khủng hoảng kinh tế - xã hội trầm trọng.", "tiến hành cải cách để đưa đất nước thoát khỏi khủng hoảng."], ans: 0, note: "Giai đoạn 1949 - nửa đầu những năm 70, các nước Đông Âu đạt nhiều thành tựu to lớn trong xây dựng CNXH." },
+          { id: "b4_6", type: "mc", q: "Câu 6. Năm 1949, quốc gia nào sau đây đã lựa chọn con đường đi lên chủ nghĩa xã hội?", options: ["Trung Quốc.", "Việt Nam.", "Triều Tiên.", "Cu-ba."], ans: 0, note: "Ngày 1/10/1949, nước Cộng hòa Nhân dân Trung Hoa thành lập, đi lên xây dựng CNXH." },
+          { id: "b4_7", type: "mc", q: "Câu 7. Năm 1975, quốc gia Đông Nam Á nào sau đây đi lên xây dựng chủ nghĩa xã hội?", options: ["Triều Tiên.", "Cu Ba.", "Việt Nam.", "Lào."], ans: 3, note: "Tháng 12/1975, nước Cộng hòa Dân chủ Nhân dân Lào thành lập, đi lên CNXH (Miền Bắc VN đã đi lên CNXH từ 1954)." },
+          { id: "b4_8", type: "mc", q: "Câu 8. Tháng 1-1959, ở khu vực Mĩ La-tinh diễn ra sự kiện nào sau đây?", options: ["Guyanđa được trao trả độc lập.", "13 quốc gia vùng Caribê giành độc lập.", "Mĩ trao trả độc lập cho Panama.", "Cách mạng Cuba giành thắng lợi."], ans: 3, note: "Ngày 1/1/1959, Cách mạng Cuba giành thắng lợi, mở đầu thời kì xây dựng CNXH ở Tây bán cầu." },
+          { id: "b4_9", type: "mc", q: "Câu 9. Miền Bắc Việt Nam tiến lên xây dựng chủ nghĩa xã hội sau thắng lợi của", options: ["cuộc kháng chiến chống thực dân Pháp năm 1954.", "Hiệp định Pari về Việt Nam được kí kết năm 1973.", "cuộc kháng chiến chống Mĩ và tay sai năm 1975.", "quá trình thống nhất hai miền Nam – Bắc năm 1976."], ans: 0, note: "Sau Hiệp định Giơ-ne-vơ 1954, miền Bắc hoàn toàn giải phóng và tiến lên xây dựng CNXH." },
+          { id: "b4_10", type: "mc", q: "Câu 10. Sau Chiến tranh thế giới thứ hai, chủ nghĩa xã hội từ phạm vi một nước đã", options: ["trở thành một hệ thống trên thế giới.", "trở thành siêu cường số một thế giới.", "bị xoá bỏ hoàn toàn trên thế giới.", "lan rộng sang các nước ở Tây Âu."], ans: 0, note: "CNXH vượt ra khỏi phạm vi một nước (Liên Xô) và trở thành một hệ thống thế giới." },
+          { id: "b4_11", type: "mc", q: "Câu 11. Thành tựu trong công cuộc đổi mới ở Việt Nam (bắt đầu từ 1986) đạt được là:", options: ["Đưa đất nước thoát khỏi tình trạng khủng hoảng kinh tế - xã hội kéo dài.", "Hoàn thành nhiệm vụ công nghiệp hóa, hiện đại hóa đất nước.", "Đưa đất nước phát triển trở thành con rồng kinh tế ở châu Á.", "Việt Nam trở thành vựa lúa lớn nhất thế giới."], ans: 0, note: "Công cuộc Đổi mới (từ 1986) đã đưa Việt Nam thoát khỏi khủng hoảng kinh tế - xã hội, hội nhập sâu rộng." },
+          { id: "b4_12", type: "mc", q: "Câu 12. Công cuộc xây dựng chủ nghĩa xã hội từ sau năm 1991 tiếp tục được duy trì và đẩy mạnh ở những quốc gia nào sau đây?", options: ["Trung Quốc, Việt Nam, Lào, Cu-ba.", "Trung Quốc, Nga, Việt Nam, Lào.", "Hàn Quốc, Triều Tiên, Việt Nam, Cu-ba.", "Lào, Cu-ba, Hàn Quốc, Nhật Bản."], ans: 0, note: "Sau năm 1991, các nước Trung Quốc, Việt Nam, Lào, Cuba tiếp tục kiên định con đường XHCN." },
+          { id: "b4_13", type: "mc", q: "Câu 13. Nguyên nhân dẫn đến chủ nghĩa xã hội ở châu Á đạt được những thành tựu to lớn từ năm 1991 đến nay là", options: ["Tiến hành cải cách, mở cửa, đổi mới đất nước.", "Thực hiện công nghiệp hóa toàn diện đất nước.", "Hỗ trợ, giúp đỡ lẫn nhau trong quá trình phát triển đất nước.", "Sự giúp đỡ của Liên Xô và các nước Đông Âu."], ans: 0, note: "Nhờ đường lối cải cách, mở cửa (Trung Quốc) và đổi mới (Việt Nam, Lào) phù hợp với thực tiễn." },
+          { id: "b4_14", type: "mc", q: "Câu 14. Năm 2010, quốc gia nào sau đây có nền kinh tế đứng thứ hai thế giới?", options: ["Liên Xô.", "Nhật Bản.", "Việt Nam.", "Trung Quốc."], ans: 3, note: "Năm 2010, kinh tế Trung Quốc vượt qua Nhật Bản, vươn lên đứng thứ hai thế giới (sau Mỹ)." },
+          { id: "b4_15", type: "mc", q: "Câu 15. Trung Quốc đạt được những tiến bộ vượt bậc trong lĩnh vực nào?", options: ["Phát triển các trung tâm dữ liệu hiện đại.", "Xây dựng hệ thống định vị vệ tinh.", "Phát triển hạ tầng kĩ thuật số, đường sắt cao tốc.", "Trí tuệ nhân tạo, công nghệ sinh học."], ans: 2, note: "Trung Quốc dẫn đầu thế giới về phát triển hạ tầng kĩ thuật số và mạng lưới đường sắt cao tốc." },
+          { id: "b4_16", type: "mc", q: "Câu 16. Trung Quốc thực hiện cải cách giáo dục (từ 2010-2020), với mục tiêu trở thành một trong những cường quốc", options: ["có tiềm lực quân sự hàng đầu thế giới.", "có nền kinh tế hàng đầu thế giới.", "khoa học – kĩ thuật hàng đầu thế giới.", "đổi mới, sáng tạo hàng đầu thế giới."], ans: 3, note: "Cải cách giáo dục giai đoạn 2010-2020 nhằm đưa Trung Quốc trở thành cường quốc đổi mới, sáng tạo hàng đầu." },
+          { id: "b4_17", type: "mc", q: "Câu 17. Nguyên nhân cơ bản dẫn tới sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu là do", options: ["tiến hành cải tổ muộn, gặp khó khăn khi tiến hành cải tổ.", "không tiến hành cách mạng khoa học – kĩ thuật hiện đại.", "đường lối lãnh đạo mang tính chủ quan, duy ý chí.", "sự chống phá của các thế lực thù địch ở trong nước."], ans: 2, note: "Nguyên nhân sâu xa là đường lối lãnh đạo chủ quan, duy ý chí, duy trì quá lâu cơ chế tập trung quan liêu bao cấp." },
+          { id: "b4_18", type: "mc", q: "Câu 18. Nguyên nhân nào sau đây là cơ bản nhất khiến cho chủ nghĩa xã hội ở Liên Xô và Đông Âu sụp đổ?", options: ["sự chống phá của các thế lực thù địch trong và ngoài nước.", "xây dựng mô hình chủ nghĩa xã hội có nhiều hạn chế.", "Liên Xô nhận thấy chủ nghĩa xã hội không tiến bộ nên muốn thay đổi chế độ.", "chậm đưa ra đường lối sửa chữa những sai lầm, thiếu sót."], ans: 1, note: "Xây dựng mô hình CNXH còn nhiều khuyết tật, hạn chế (tập trung quan liêu, bao cấp) và chậm sửa chữa." },
+          { id: "b4_19", type: "mc", q: "Câu 19. Đâu là nguyên nhân khách quan đưa đến sự sụp đổ của Đông Âu và Liên Xô?", options: ["Không nhận thức đầy đủ về mô hình kinh tế - xã hội XHCN.", "Sự chống phá của các thế lực thù địch trong và ngoài nước.", "Tình trạng quan liêu, vi phạm dân chủ và dân chủ hình thức.", "Mắc nhiều sai lầm trong việc đề ra và thực hiện đường lối cải tổ."], ans: 1, note: "Sự chống phá của các thế lực thù địch trong và ngoài nước là nguyên nhân khách quan tác động trực tiếp." },
+          { id: "b4_20", type: "mc", q: "Câu 20. Nội dung nào sau đây phản ánh đúng nguyên nhân cơ bản dẫn tới sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu?", options: ["Năng suất lao động xã hội suy giảm dẫn đến tình trạng trì trệ kéo dài.", "Tiến hành cải tổ đất nước, lấy phát triển kinh tế làm trọng tâm.", "Đổi mới về cơ chế và tăng cường hệ thống quản lý kinh tế.", "Tiến hành cải tổ đất nước, lấy phát triển chính trị làm trọng tâm."], ans: 3, note: "Khi cải tổ, Liên Xô phạm sai lầm khi lấy cải tổ chính trị (đa nguyên, đa đảng) làm trọng tâm, buông lỏng lãnh đạo." },
+          { id: "b4_21", type: "mc", q: "Câu 21. Nội dung nào sau đây phản ánh đúng nguyên nhân cơ bản dẫn tới sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu?", options: ["Do mắc phải những sai lầm nghiêm trọng về đường lối, cách thức tiến hành.", "Không có tiềm lực về kinh tế để đáp ứng nhu cầu phát triển đất nước.", "Thiếu thống nhất trong công tác chỉ đạo về mục tiêu của chủ nghĩa xã hội.", "Chính trị rối ren, phong trào ly khai đòi độc lập nổi lên nhiều nơi."], ans: 0, note: "Quá trình cải cách, cải tổ mắc phải những sai lầm nghiêm trọng về đường lối và cách thức tiến hành." },
+          { id: "b4_22", type: "mc", q: "Câu 22. Nội dung nào sau đây không phải là nguyên nhân dẫn đến khủng hoảng, sụp đổ của chế độ chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu?", options: ["Không bắt kịp bước phát triển của khoa học - kĩ thuật tiên tiến trên thế giới.", "Đường lối lãnh đạo mang tính chủ quan, duy ý chí, kinh tế tập trung, quan liêu.", "Người dân không đồng tình, ủng hộ và tin tưởng vào chế độ chủ nghĩa xã hội.", "Sự chống phá của các thế lực thù địch ở trong nước và các thế lực bên ngoài nước."], ans: 2, note: "Người dân ban đầu rất tin tưởng và ủng hộ CNXH, chỉ bất mãn khi ban lãnh đạo phạm sai lầm và kinh tế trì trệ kéo dài." },
+          { id: "b4_23", type: "mc", q: "Câu 23. Nội dung nào sau đây không phải là nguyên nhân cơ bản dẫn tới sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu?", options: ["Đường lối lãnh đạo mang tính chủ quan, duy ý chí.", "Áp dụng máy móc, rập khuôn mô hình kinh tế tập trung, quan liêu.", "Chậm đổi mới về cơ chế và hệ thống quản lý kinh tế.", "Sự chia rẽ trong nội bộ Nhà nước Liên bang Xô viết."], ans: 3, note: "Sự chia rẽ trong nội bộ Liên bang là hệ quả về sau khi cải tổ sai lầm, không phải nguyên nhân cơ bản ban đầu." },
+          { id: "b4_24", type: "mc", q: "Câu 24. Từ sự sụp đổ của chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu, Việt Nam rút ra bài học gì cho công cuộc xây dựng chủ nghĩa xã hội hiện nay?", options: ["Cải tổ, đổi mới về kinh tế - xã hội trước tiên, sau đó mới cải tổ về chính trị.", "Duy trì sự lãnh đạo của Đảng Cộng sản, không chấp nhận đa nguyên chính trị.", "Thực hiện chính sách “đóng cửa” nhằm hạn chế ảnh hưởng từ bên ngoài.", "Xây dựng nền kinh tế thị trường tư bản chủ nghĩa để phát triển kinh tế."], ans: 1, note: "Bài học cốt lõi là kiên định mục tiêu độc lập dân tộc gắn liền với CNXH, giữ vững vai trò lãnh đạo của Đảng Cộng sản." },
+          { id: "b4_25", type: "mc", q: "Câu 25. Từ sự sụp đổ của chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu, bài học kinh nghiệm cơ bản nào được rút ra cho Đảng Cộng sản Việt Nam trong quá trình tổ chức và lãnh đạo cách mạng từ công cuộc đổi mới đất nước (từ tháng 12-1986)?", options: ["Nhạy bén trước thời cuộc và luôn quan tâm đến sự phát triển các nước.", "Tôn trọng các quy luật, bám sát tình hình thực tiễn để đề ra chủ trương phù hợp.", "Quan tâm đến nguyện vọng của nhân dân và các yêu cầu cấp thiết để phát triển.", "Tăng cường sự lãnh đạo của Đảng đối với cách mạng Việt Nam trong mọi hoàn cảnh."], ans: 1, note: "Tôn trọng quy luật khách quan, xuất phát từ thực tiễn đất nước để đề ra đường lối đổi mới phù hợp." },
+          {
+            id: "b4_26",
+            type: "tf",
+            q: "Câu 26. Cho đoạn thông tin sau đây:\nNguyên nhân dẫn đến sự khủng hoảng và sụp đổ của chủ nghĩa xã hội Đông Âu và Liên Xô là tổng hợp của nhiều yếu tố. Trong đó, nguyên nhân cơ bản bao gồm:\n- Do đường lối lãnh đạo của Đảng Cộng sản Liên Xô và các nước Đông Âu mang tính chủ quan, duy ý chí; áp dụng máy móc mô hình kinh tế tập trung, quan liêu, bao cấp trong nhiều năm; chậm đổi mới cơ chế và hệ thống quản lí kinh tế.\n- Quá trình cải cách, cải tổ phạm sai lầm nghiêm trọng về đường lối, cách thức tiến hành.\n- Hoạt động chống phá của các lực lượng thù địch ở trong nước và các thế lực bên ngoài.",
+            statements: [
+              "a) Chậm đổi mới cơ chế và hệ thống quản lí kinh tế là một trong những nguyên nhân dẫn đến chủ nghĩa xã hội sụp đổ ở Liên Xô và Đông Âu.",
+              "b) Sự sụp đổ chủ nghĩa xã hội Đông Âu và Liên Xô do nguyên nhân chủ quan và khách quan.",
+              "c) Từ sự sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu, Việt Nam rút ra được là cần lấy phát triển kinh tế làm trung tâm, luôn đề phòng cảnh giác với nguy cơ diễn biến hoà bình, tự chuyển hóa.",
+              "d) Qua sự sụp đổ của chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu, Việt Nam càng trân trọng công cuộc xây dựng chủ nghĩa xã hội, lấy cải tổ chính trị làm trọng tâm, thực hiện đa nguyên, đa đảng."
+            ],
+            tfAns: [true, true, true, false],
+            note: "Ý d) Sai vì Việt Nam lấy đổi mới kinh tế làm trọng tâm, kiên định vai trò lãnh đạo của Đảng, không thực hiện đa nguyên, đa đảng."
+          },
+          {
+            id: "b4_27",
+            type: "tf",
+            q: "Câu 27. Cho đoạn tư liệu sau đây:\nVào một đêm lạnh giá cuối năm 1991, Liên bang Cộng hòa Xã hội chủ nghĩa Xô viết (Liên Xô) chấm dứt sự tồn tại. Các thế lực tư bản và phản động hý hửng vội vàng có thể kết liễu chủ nghĩa xã hội bằng “chiến thắng không cần chiến tranh”(1) để chủ nghĩa tư bản trở thành “điểm đến cuối cùng của lịch sử”(2)… Sự thật thì hoàn toàn khác hẳn!\n(Trích bài viết: “Chủ nghĩa xã hội: Một tất yếu của lịch sử thế giới - Báo điện tử Đảng Cộng sản Việt Nam, ngày 31-12-2021)",
+            statements: [
+              "a) Cuối năm 1991, Liên bang Cộng hòa Xã hội chủ nghĩa Xô viết (Liên Xô) tan rã.",
+              "b) Sự tan rã của chủ nghĩa xã hội ở Liên Xô là sự sụp đổ của một lí tưởng xã hội chủ nghĩa.",
+              "c) Chủ nghĩa tư bản hiện nay trở thành một cực duy nhất trong quan hệ quốc tế.",
+              "d) Những thành tựu trong công cuộc đổi mới, cải cách hiện nay của các nước ở châu Á, khu vực Mỹ La-tinh là cơ sở vững chắc chứng minh CNXH có sức sống, triển vọng thực sự trên thế giới."
+            ],
+            tfAns: [true, false, false, true],
+            note: "Ý b) Sai vì đó chỉ là sự sụp đổ của một mô hình CNXH cụ thể, không phải sụp đổ của lí tưởng CNXH. Ý c) Sai vì thế giới đang hướng tới trật tự đa cực."
+          },
+          {
+            id: "b4_28",
+            type: "tf",
+            q: "Câu 28. Cho đoạn tư liệu sau đây:\n“Do duy trì quá lâu những khiếm khuyết của mô hình cũ của chủ nghĩa xã hội, chậm trễ trong cách mạng khoa học và công nghệ, nhiều nước xã hội chủ nghĩa đã lâm vào khủng hoảng trầm trọng. Ở một số nước, Đảng cộng sản và công nhân không còn nắm vai trò lãnh đạo, chế độ xã hội đã thay đổi”.\n(Đảng Cộng sản Việt Nam, Cương lĩnh xây dựng đất nước trong thời kì quá độ lên chủ nghĩa xã hội, Văn kiện Đảng toàn tập, Tập 51, NXB Chính trị quốc gia, 1991, tr.132)",
+            statements: [
+              "a) Một trong những nguyên nhân dẫn đến sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu là không áp dụng kịp thời những thành tựu của cách mạng khoa học và công nghệ.",
+              "b) Sự sụp đổ của chủ nghĩa xã hội ở Đông Âu và Liên Xô chỉ là sự sụp đổ của một mô hình chủ nghĩa xã hội còn tồn tại nhiều thiếu sót.",
+              "c) Để giữ vững chế độ xã hội chủ nghĩa, các nước phải tiến hành cải cách toàn diện, xóa bỏ vai trò lãnh đạo của Đảng Cộng sản.",
+              "d) Sự sụp đổ của chủ nghĩa xã hội ở Đông Âu và Liên Xô đã để lại nhiều bài học kinh nghiệm quý giá cho các nước hiện nay vẫn tiếp tục kiên định con đường xây dựng chủ nghĩa xã hội như Việt Nam, Trung Quốc."
+            ],
+            tfAns: [true, true, false, true],
+            note: "Ý c) Sai vì việc từ bỏ vai trò lãnh đạo của Đảng Cộng sản chính là nguyên nhân trực tiếp khiến chế độ XHCN sụp đổ."
+          }
+        ]
+      },
+      {
+        id: 5,
+        code: "BÀI 5",
+        title: "Quá trình xâm lược và cai trị của chủ nghĩa thực dân ở Đông Nam Á",
+        questions: [
+          { id: "b5_1", type: "mc", q: "Câu 1. Quá trình xâm lược của thực dân phương Tây vào khu vực Đông Nam Á diễn ra trong bối cảnh chế độ phong kiến ở Đông Nam Á", options: ["khủng hoảng, suy thoái.", "đang được hình thành.", "ổn định, phát triển.", "sụp đổ hoàn toàn."], ans: 0, note: "Từ nửa sau thế kỉ XIX, chế độ phong kiến ở Đông Nam Á lâm vào khủng hoảng, suy yếu trầm trọng." },
+          { id: "b5_2", type: "mc", q: "Câu 2. Nguyên nhân dẫn đến các nước Đông Nam Á hải đảo trở thành đối tượng đầu tiên bị chủ nghĩa thực dân phương Tây xâm lược là", options: ["giàu tài nguyên, có nguồn nguyên liệu và hàng hóa phong phú.", "chế độ phong kiến rơi vào khủng hoảng, suy thoái.", "chiến tranh thường xuyên diễn ra, chính trị không ổn định.", "có nền quân sự yếu nên dễ dàng bị đánh bại."], ans: 0, note: "Đông Nam Á hải đảo giàu tài nguyên, hương liệu (gia vị) và hàng hóa phong phú thu hút thương nhân, thực dân phương Tây." },
+          { id: "b5_3", type: "mc", q: "Câu 3. Nguyên nhân dẫn đến các nước Đông Nam Á hải đảo trở thành đối tượng đầu tiên bị chủ nghĩa thực dân phương Tây xâm lược là", options: ["khu vực nằm trên tuyến đường biển huyết mạch Đông - Tây.", "chế độ phong kiến rơi vào khủng hoảng, suy thoái.", "dân số đông, nguồn lao động lành nghề chiếm đa số.", "có nền quân sự yếu nên dễ dàng bị đánh bại."], ans: 0, note: "Đông Nam Á hải đảo nằm án ngữ trên tuyến đường hàng hải quốc tế huyết mạch nối liền Đông - Tây." },
+          { id: "b5_4", type: "mc", q: "Câu 4. Đến đầu thế kỉ XIX, thực dân phương Tây đã hoàn thành quá trình xâm lược các nước thuộc khu vực nào sau đây?", options: ["Đông Nam Á.", "Châu Phi.", "Mỹ La-tinh.", "Trung Đông."], ans: 0, note: "Đến đầu thế kỉ XX (hoặc quá trình xâm lược Đông Nam Á hải đảo từ XVI-XIX), phần lớn Đông Nam Á trở thành thuộc địa." },
+          { id: "b5_5", type: "mc", q: "Câu 5. Về kinh tế, sau khi thiết lập nền thống trị ở Đông Nam Á, thực dân phương Tây đã thực hiện các chính sách bóc lột, khai thác nhằm", options: ["phục vụ lợi ích cho chính quốc.", "tạo điều kiện cho kinh tế thuộc địa phát triển.", "phát triển hài hòa các ngành kinh tế ở chính quốc.", "phát triển kinh tế tư bản chủ nghĩa ở thuộc địa."], ans: 0, note: "Mọi chính sách khai thác thuộc địa đều nhằm vơ vét, làm giàu cho chính quốc." },
+          { id: "b5_6", type: "mc", q: "Câu 6. Về chính trị, sau khi thiết lập nền thống trị ở Đông Nam Á, thực dân phương Tây đã", options: ["duy trì thế lực phong kiến ở địa phương.", "sử dụng giai cấp tư sản làm tay sai.", "sử dụng chế độ quân chủ lập hiến.", "đưa giai cấp vô sản lên nắm quyền."], ans: 0, note: "Thực dân phương Tây duy trì thế lực phong kiến bản xứ làm công cụ, tay sai cai trị." },
+          { id: "b5_7", type: "mc", q: "Câu 7. Vào giữa thế kỉ XIX, Vương quốc Xiêm đứng trước sự đe dọa xâm lược của thực dân phương Tây, nhất là", options: ["Pháp và Hà Lan.", "Mỹ và Nga.", "Việt Nam và Nga.", "Anh và Pháp."], ans: 3, note: "Xiêm nằm giữa hai khu vực ảnh hưởng và tranh chấp quyết liệt của thực dân Anh (từ Miến Điện, Mã Lai) và Pháp (từ Đông Dương)." },
+          { id: "b5_8", type: "mc", q: "Câu 8. Năm 1868, vua Rama V đã thực hiện chính sách gì đối với Xiêm?", options: ["Phát động chiến tranh với Anh.", "Tiến hành hàng loạt cải cách quan trọng.", "Kêu gọi nhân dân đứng lên kháng chiến chống Mĩ.", "Tiến hành cuộc chiến tranh xâm lược Campuchia."], ans: 1, note: "Lên ngôi năm 1868, vua Ra-ma V (Chu-la-long-con) đã tiến hành cuộc cải cách toàn diện đất nước." },
+          { id: "b5_9", type: "mc", q: "Câu 9. Trong công cuộc cải cách, Chính phủ Xiêm đã thực hiện chính sách nào về kinh tế?", options: ["Khuyến khích đầu tư vào các ngành công nghiệp, đường sắt…", "Công bố chương trình giáo dục đầu tiên ở Xiêm.", "Cắt một số vùng lãnh thổ thuộc ảnh hưởng của Xiêm.", "Tiến hành cải cách hành chính theo mô hình phương Tây."], ans: 0, note: "Về kinh tế, Xiêm khuyến khích đầu tư công nghiệp, xây dựng đường sắt, mở rộng ngoại thương." },
+          { id: "b5_10", type: "mc", q: "Câu 10. Trong công cuộc cải cách, Chính phủ Xiêm đã thực hiện chính sách nào đối với giáo dục?", options: ["Khuyến khích đầu tư vào các ngành công nghiệp, đường sắt…", "Công bố chương trình giáo dục đầu tiên ở Xiêm.", "Cắt một số vùng lãnh thổ thuộc ảnh hưởng của Xiêm.", "Áp dụng biện pháp miễn trừ và giảm thuế nông nghiệp."], ans: 1, note: "Năm 1898, vua Ra-ma V công bố chương trình giáo dục đầu tiên ở Xiêm theo mô hình phương Tây." },
+          { id: "b5_11", type: "mc", q: "Câu 11. Từ năm 1892, vua Ra-ma V tiến hành cải cách hành chính theo mô hình của", options: ["Nhật Bản.", "Trung Quốc.", "phương Tây.", "Ấn Độ."], ans: 2, note: "Vua Ra-ma V cải cách bộ máy hành chính nhà nước theo mô hình phương Tây." },
+          { id: "b5_12", type: "mc", q: "Câu 12. Đến đầu thế kỉ XX, quốc gia nào sau đây ở khu vực Đông Nam Á không trở thành thuộc địa của thực dân phương Tây?", options: ["In-đô-nê-xi-a.", "Xiêm.", "Ma-lai-xi-a.", "Bru-nây."], ans: 1, note: "Xiêm (Thái Lan ngày nay) là quốc gia duy nhất ở Đông Nam Á giữ được nền độc lập tương đối." },
+          { id: "b5_13", type: "mc", q: "Câu 13. Để giữ gìn chủ quyền của đất nước, vua Ra-ma V đặc biệt quan tâm đến chính sách", options: ["thể thao.", "văn hóa.", "tôn giáo.", "ngoại giao."], ans: 3, note: "Chính sách ngoại giao mềm dẻo, khôn khéo lợi dụng mâu thuẫn Anh - Pháp giúp Xiêm giữ vững chủ quyền." },
+          { id: "b5_14", type: "mc", q: "Câu 14. Nội dung nào sau đây không phải là kết quả cuộc cải cách của vua Ra-ma V ở Xiêm?", options: ["Trở thành thuộc địa của thực dân phương Tây.", "Phát triển theo con đường tư bản chủ nghĩa.", "Băng Cốc trở thành trung tâm buôn bán sầm uất.", "Đất nước giữ được nền độc lập tương đối."], ans: 0, note: "Nhờ cải cách, Xiêm không bị biến thành thuộc địa mà giữ được độc lập." },
+          { id: "b5_15", type: "mc", q: "Câu 15. Vì sao Xiêm là nước duy nhất ở khu vực Đông Nam Á giữ được nền độc lập và chủ quyền đất nước trước sự bành trướng của thực dân phương Tây?", options: ["Do thực hiện đường lối ngoại giao mềm dẻo.", "Do Xiêm là nước có tiềm lực mạnh về kinh tế.", "Xiêm liên minh quân sự chặt chẽ với nước Mỹ.", "Xiêm đã tiến hành cuộc cách mạng tư sản sớm."], ans: 0, note: "Cải cách đất nước kết hợp đường lối ngoại giao mềm dẻo (nhượng bộ có nguyên tắc, lợi dụng vị trí nước đệm) giúp Xiêm giữ độc lập." },
+          { id: "b5_16", type: "mc", q: "Câu 16. Trước sự bành trướng của thực dân phương Tây, nước Xiêm đã lựa chọn con đường nào để tránh nguy cơ bị xâm lược.", options: ["Tiến hành cải cách, mở cửa đất nước.", "Thực hiện chính sách “bế quan, tỏa cảng”.", "Liên minh quân sự với các nước Đông Nam Á.", "Xây dựng và huấn luyện quân đội sẵn sàng chiến đấu."], ans: 0, note: "Triều đình Xiêm chủ động mở cửa, tiến hành cải cách toàn diện để tự cường." },
+          { id: "b5_17", type: "mc", q: "Câu 17. Biện pháp nào về ngoại giao đã giúp Xiêm bảo vệ nền độc lập của nước mình?", options: ["Thi hành chính sách liên minh chặt chẽ với Mĩ.", "Cắt một số vùng lãnh thổ phụ thuộc vào Xiêm cho Anh, Pháp.", "Tiến hành cuộc chiến tranh vũ trang chống xâm lược.", "Cải cách bộ máy hành chính theo mô hình phương Tây."], ans: 1, note: "Xiêm chấp nhận cắt nhượng một số vùng đất phụ thuộc (Lào, Campuchia, một số bang Mã Lai) cho Pháp và Anh để giữ độc lập cho phần lãnh thổ chính." },
+          { id: "b5_18", type: "mc", q: "Câu 18. Những nội dung cải cách của vua Ra-ma V đã đưa Xiêm phát triển theo", options: ["con đường tư bản chủ nghĩa.", "con đường xã hội chủ nghĩa.", "thể chế Tổng thống Liên bang.", "liên kết với các nước trong khu vực."], ans: 0, note: "Cải cách của Ra-ma V đưa Xiêm phát triển theo con đường tư bản chủ nghĩa." },
+          { id: "b5_19", type: "mc", q: "Câu 19. Công cuộc cải cách đất nước ở Xiêm (cuối thế kỉ XIX - đầu thế kỉ XX) đã", options: ["thất bại, đẩy Vương quốc Xiêm lún sâu vào suy thoái, khủng hoảng.", "thành công, đưa Xiêm phát triển theo con đường xã hội chủ nghĩa.", "thất bại, Xiêm bị mất độc lập, trở thành thuộc địa của thực dân Anh.", "thành công, đưa Xiêm phát triển theo con đường tư bản chủ nghĩa."], ans: 3, note: "Công cuộc cải cách ở Xiêm thành công, đưa đất nước phát triển theo hướng tư bản chủ nghĩa." },
+          { id: "b5_20", type: "mc", q: "Câu 20. Thành tựu lớn nhất mà nước Xiêm đạt được trong công cuộc cải cách, mở cửa đất nước là", options: ["giữ được nền độc lập và chủ quyền đất nước.", "tạo cơ sở để xây dựng chế độ xã hội chủ nghĩa.", "đưa nước Xiêm trở thành một cường quốc về quân sự.", "xác lập sự thống trị của chủ nghĩa tư bản ở Đông Nam Á."], ans: 0, note: "Thành tựu vĩ đại nhất là giữ được nền độc lập và chủ quyền quốc gia." },
+          { id: "b5_21", type: "mc", q: "Câu 21. Đâu không phải là ý nghĩa của công cuộc cải cách ở Xiêm vào cuối thế kỉ XIX ?", options: ["Thúc đẩy sản xuất phát triển.", "Giúp Xiêm trở thành nước đế quốc duy nhất ở châu Á.", "Giữ vững nền độc lập và chủ quyền.", "Đưa đất nước phát triển theo con đường tư bản chủ nghĩa."], ans: 1, note: "Nước đế quốc duy nhất ở châu Á thời kì này là Nhật Bản, không phải Xiêm." },
+          { id: "b5_22", type: "mc", q: "Câu 22. Điểm tương đồng trong cải cách Ra-ma V ở Xiêm và cải cách Minh Trị ở Nhật Bản là gì?", options: ["Tập trung phát triển giáo dục truyền thống.", "Tích cực học tập nền giáo dục Hán học.", "Chú trọng tiếp thu nền giáo dục phương Tây.", "Phải học tập nền giáo dục của Trung Hoa."], ans: 2, note: "Cả Nhật Bản và Xiêm đều chú trọng cải cách giáo dục, cử người du học và tiếp thu khoa học - giáo dục phương Tây." },
+          { id: "b5_23", type: "mc", q: "Câu 23. Những cải cách ở Xiêm và Nhật Bản từ giữa thế kỉ XIX đến đầu thế kỉ XX đều theo khuôn mẫu", options: ["các nước phương Đông.", "các nước phương Tây.", "cải cách Nông nô ở Nga.", "các nước xã hội chủ nghĩa."], ans: 1, note: "Cả hai cuộc cải cách đều học tập và tổ chức theo khuôn mẫu của các nước tư bản phương Tây." },
+          { id: "b5_24", type: "mc", q: "Câu 24. Việt Nam rút ra được bài học gì từ những cải cách ở nước Xiêm cuối thế kỉ XIX đầu thế kỉ XX để bảo vệ chủ quyền quốc gia dân tộc?", options: ["Thực hiện mở cửa buôn bán tự do.", "Du nhập tự do văn hóa phương Tây.", "Thực hiện chính sách ngoại giao mềm dẻo.", "Cải cách hành chính theo mô hình phương Tây."], ans: 2, note: "Bài học quý báu là thực hiện đường lối đối ngoại mềm dẻo, linh hoạt, giữ vững độc lập tự chủ." },
+          {
+            id: "b5_25",
+            type: "tf",
+            q: "Câu 25. Đọc đoạn tư liệu sau đây:\n“Từ năm 1892, Ra – ma V tiến hành cuộc cải cách hành chính. Sau khi cử nhiều đoàn đi nghiên cứu thể chế của một số nước châu Âu, giai cấp thống trị Xiêm coi mô hình nhà nước quân chủ lập hiến của đế quốc Đức là phù hợp với tình hình Xiêm. Vua vẫn là người có quyền lực tối cao trong toàn quốc. Bên cạnh vua có Hội đồng nhà nước đóng vai trò cơ quan tư vấn, khởi thảo luật pháp. Bộ máy hành pháp của triều đình được thay thế bằng Hội đồng Chính phủ gồm 12 bộ trưởng”\n(Vũ Dương Ninh, Lịch sử Vương quốc Thái Lan, NXB Giáo dục, 1994, tr.92)",
+            statements: [
+              "a) Từ năm 1892, vua Ra-ma V đã tiến hành cuộc cải cách hành chính ở Xiêm.",
+              "b) Trong cuộc cải cách, Xiêm lựa chọn mô hình nhà nước quân chủ lập hiến của Đức làm hình mẫu tổ chức bộ máy nhà nước vì thấy phù hợp với tình hình Xiêm.",
+              "c) Cải cách hành chính của Ra-ma V chỉ góp phần xây dựng bộ máy nhà nước mới mà không hề có ý nghĩa đối với sự phát triển đất nước Xiêm.",
+              "d) Cải cách của Ra-ma V đã triệt để xóa bỏ quyền lực của nhà vua và thiết lập hoàn toàn chế độ dân chủ tư sản."
+            ],
+            tfAns: [true, true, false, false],
+            note: "Ý c) Sai vì cải cách giúp bộ máy nhà nước tinh gọn, hiệu quả, thúc đẩy kinh tế - xã hội phát triển. Ý d) Sai vì tư liệu nêu rõ: 'Vua vẫn là người có quyền lực tối cao'."
+          }
+        ]
+      },
+      {
+        id: 6,
+        code: "BÀI 6",
+        title: "Hành trình đi đến độc lập dân tộc ở Đông Nam Á",
+        questions: [
+          { id: "b6_1", type: "mc", q: "Câu 1. Mâu thuẫn bao trùm lên xã hội Đông Nam Á trong những năm cuối thế kỉ XIX - đầu thế kỉ XX là gì?", options: ["Nhân dân Đông Nam Á với thực dân xâm lược.", "Giai cấp nông dân và địa chủ phong kiến.", "Giai cấp tư sản với chính quyền thực dân.", "Giai cấp vô sản với giai cấp tư sản."], ans: 0, note: "Mâu thuẫn dân tộc giữa toàn thể nhân dân các nước Đông Nam Á với thực dân xâm lược là mâu thuẫn bao trùm." },
+          { id: "b6_2", type: "mc", q: "Câu 2. Từ cuối thế kỉ XIX, cuộc đấu tranh của nhân dân các nước Đông Nam Á có mục tiêu nào sau đây?", options: ["Đấu tranh chống chế độ phân biệt chủng tộc.", "Cạnh tranh kinh tế với các nước thực dân.", "Đấu tranh tham gia các tổ chức quốc tế.", "Đấu tranh nhằm giành độc lập dân tộc."], ans: 3, note: "Mục tiêu tối cao của phong trào đấu tranh ở Đông Nam Á là đánh đuổi thực dân, giành độc lập dân tộc." },
+          { id: "b6_3", type: "mc", q: "Câu 3. Trong các thế kỷ XVI – XIX, phong trào đấu tranh chống thực dân xâm lược bùng nổ sớm ở những quốc gia Đông Nam Á nào sau đây?", options: ["In-đô-nê-xi-a và Miến Điện.", "In-đô-nê-xi-a và Phi-líp-pin.", "Việt Nam và Lào.", "Mã Lai và Phi-líp-pin."], ans: 1, note: "In-đô-nê-xi-a và Phi-líp-pin bị thực dân phương Tây xâm lược sớm nhất nên phong trào đấu tranh bùng nổ sớm." },
+          { id: "b6_4", type: "mc", q: "Câu 4. Trong những năm cuối thế kỉ XIX - đầu thế kỉ XX, nhân dân Việt Nam nổi dậy đấu tranh chống lại ách cai trị của", options: ["thực dân Anh.", "thực dân Pháp.", "thực dân Tây Ban Nha.", "thực dân Hà Lan."], ans: 1, note: "Nhân dân Việt Nam đấu tranh kiên cường chống ách cai trị của thực dân Pháp." },
+          { id: "b6_5", type: "mc", q: "Câu 5. Ở các nước Đông Nam Á, từ cuối thế kỉ XIX đến năm 1920 là giai đoạn chuyển tiếp từ", options: ["Đấu tranh chống xâm lược sang đấu tranh giành độc lập dân tộc.", "Đấu tranh giành độc lập dân tộc sang đấu tranh chống xâm lược.", "Đấu tranh chính trị sang đấu tranh vũ trang giành chính quyền.", "Đấu tranh vũ trang sang đấu tranh chính trị đòi quyền lợi."], ans: 0, note: "Giai đoạn cuối XIX - 1920 chuyển tiếp từ phong trào chống xâm lược (ý thức hệ phong kiến) sang đấu tranh giành độc lập (khuynh hướng tư sản)." },
+          { id: "b6_6", type: "mc", q: "Câu 6. Trong những năm 30 của thế kỉ XX, ở Đông Nam Á, Các Đảng Cộng sản đã ra đời ở những quốc gia nào sau đây?", options: ["Việt Nam, Mã Lai, Xiêm và Phi-líp-pin.", "Việt Nam, Mã Lai, Xiêm và In-đô-nê-xi-a.", "Việt Nam, Mã Lai, Xiêm và Xin-ga-po.", "Việt Nam, Mã Lai, Xiêm và Miến Điện."], ans: 0, note: "In-đô-nê-xi-a thành lập ĐCS năm 1920; đến những năm 30 của thế kỉ XX, ĐCS ra đời ở Việt Nam, Mã Lai, Xiêm, Phi-líp-pin." },
+          { id: "b6_7", type: "mc", q: "Câu 7. Điểm chung trong phong trào giải phóng dân tộc ở ba nước Đông Dương vào cuối thế kỉ XIX là gì?", options: ["Phong trào chống thực dân mang ý thức hệ phong kiến.", "Phong trào đấu tranh diễn ra theo khuynh hướng tư sản.", "Thắng lợi hoàn toàn, lật đổ ách cai trị của thực dân Pháp.", "Diễn ra quyết liệt, dưới sự lãnh đạo của giai cấp vô sản."], ans: 0, note: "Cuối thế kỉ XIX, phong trào chống Pháp ở Việt Nam, Lào, Campuchia chủ yếu mang ý thức hệ phong kiến (như Cần Vương...)." },
+          { id: "b6_8", type: "mc", q: "Câu 8. Ở các nước Đông Nam Á, từ cuối thế kỉ XIX đến năm 1920, phong trào đấu tranh theo ý thức hệ phong kiến dần được thay thế bằng", options: ["phong trào đấu tranh theo xu hướng tư sản.", "phong trào đấu tranh theo xu hướng vô sản.", "xu hướng cải cách, mở cửa kinh tế.", "xu hướng bạo động, khởi nghĩa vũ trang."], ans: 0, note: "Sự ra đời của giai cấp tư sản và tầng lớp trí thức mới mở đầu cho xu hướng đấu tranh dân chủ tư sản." },
+          { id: "b6_9", type: "mc", q: "Câu 9. Từ những năm 1920 đến 1945, phong trào đấu tranh ở các nước Đông Nam Á đánh dấu giai đoạn nào sau đây?", options: ["Khởi đầu cuộc đấu tranh giành độc lập.", "Bắt đầu xu hướng mới trong phong trào đấu tranh.", "Hoàn thành cuộc đấu tranh giành độc lập dân tộc.", "Sự thất bại hoàn toàn của các cuộc đấu tranh."], ans: 1, note: "Giai đoạn 1920-1945 xuất hiện xu hướng mới: khuynh hướng vô sản (với sự ra đời của các Đảng Cộng sản) song hành với khuynh hướng tư sản." },
+          { id: "b6_10", type: "mc", q: "Câu 10. Từ những năm 1945 đến 1975, phong trào đấu tranh ở các nước Đông Nam Á đánh dấu giai đoạn nào sau đây?", options: ["Khởi đầu cuộc đấu tranh giành độc lập.", "Bắt đầu xu hướng mới trong phong trào đấu tranh.", "Hoàn thành cuộc đấu tranh giành độc lập dân tộc.", "Sự thất bại hoàn toàn của các cuộc đấu tranh."], ans: 2, note: "Giai đoạn 1945-1975 là giai đoạn hoàn thành cuộc đấu tranh giành độc lập dân tộc trên toàn khu vực Đông Nam Á." },
+          { id: "b6_11", type: "mc", q: "Câu 11. Quốc gia nào sau đây ở khu vực Đông Nam Á tận dụng thời cơ Nhật Bản đầu hàng Đồng minh (tháng 8-1945) để tiến hành giành độc lập?", options: ["Mi-an-ma, Lào, Thái Lan.", "In-đô-nê-xi-a, Phi-líp-pin, Lào.", "Thái Lan, Việt Nam, Cam-pu-chia.", "In-đô-nê-xi-a, Việt Nam, Lào."], ans: 3, note: "Tháng 8/1945, In-đô-nê-xi-a, Việt Nam và Lào đã tận dụng thời cơ Nhật đầu hàng Đồng minh để nổi dậy giành độc lập." },
+          { id: "b6_12", type: "mc", q: "Câu 12. Trong những năm cuối thế kỉ XIX - đầu thế kỉ XX, nhân dân Việt Nam nổi dậy đấu tranh chống lại ách cai trị của thực dân", options: ["Anh.", "Pháp.", "Tây Ban Nha.", "Hà Lan."], ans: 1, note: "Thực dân Pháp xâm lược và đặt ách cai trị ở Việt Nam." },
+          { id: "b6_13", type: "mc", q: "Câu 13. Trong giai đoạn đầu của quá trình tái thiết và phát triển đất nước, các quốc gia ở khu vực Đông Nam Á đã thực hiện chiến lược gì?", options: ["Ưu tiên phát triển kinh tế nông nghiệp.", "Công nghiệp hóa, hiện đại hóa đất nước.", "Công nghiệp hóa thay thế nhập khẩu.", "Tăng cường hoạt động xuất nhập khẩu."], ans: 2, note: "Giai đoạn đầu sau độc lập, nhóm nước sáng lập ASEAN thực hiện chiến lược công nghiệp hóa thay thế nhập khẩu (hướng nội)." },
+          { id: "b6_14", type: "mc", q: "Câu 14. Từ giữa những năm 60 đến cuối những năm 80 của thế kỉ XX, nhóm năm nước sáng lập ASEAN đã tiến hành chiến lược phát triển kinh tế nào sau đây?", options: ["Công nghiệp hóa thay thế nhập khẩu.", "Công nghiệp hóa lấy xuất khẩu làm chủ đạo.", "Công nghiệp hóa, điện khí hóa toàn quốc.", "Quốc hữu hóa các doanh nghiệp nước ngoài."], ans: 1, note: "Từ giữa những năm 60, nhóm 5 nước sáng lập ASEAN chuyển sang chiến lược công nghiệp hóa lấy xuất khẩu làm chủ đạo (hướng ngoại)." },
+          { id: "b6_15", type: "mc", q: "Câu 15. Từ cuối thập kỉ 80 – 90 của thế kỉ XX, các nước nào sau đây ở Đông Nam Á bắt đầu công nghiệp hóa nền kinh tế đất nước?", options: ["In-đô-nê-xi-a, Thái Lan.", "Singapo, Philippines.", "Việt Nam, Lào, Campuchia.", "Mã Lai, Bru-nây."], ans: 2, note: "Từ cuối thập kỉ 80-90, Việt Nam, Lào, Campuchia bắt đầu đẩy mạnh công nghiệp hóa, hiện đại hóa nền kinh tế." },
+          { id: "b6_16", type: "mc", q: "Câu 16. Các đảng cộng sản được thành lập ở một số nước: In-đô-nê-xi-a (1920), Việt Nam, Mã Lai, Xiêm và Phi-líp-pin (trong những năm 30 của thế kỉ XX) đã", options: ["mở ra khuynh hướng tư sản trong cuộc đấu tranh giành độc lập dân tộc.", "mở ra khuynh hướng vô sản trong cuộc đấu tranh giành độc lập dân tộc.", "khẳng định sự thắng thế của khuynh hướng vô sản trong phong trào đấu tranh.", "khẳng định sự thắng thế của khuynh hướng tư sản trong phong trào đấu tranh."], ans: 1, note: "Sự ra đời của các Đảng Cộng sản mở ra khuynh hướng vô sản trong phong trào giải phóng dân tộc ở Đông Nam Á." },
+          { id: "b6_17", type: "mc", q: "Câu 17. Nét mới của phong trào độc lập dân tộc ở Đông Nam Á sau Chiến tranh thế giới thứ nhất là gì?", options: ["Sự lãnh đạo cách mạng của giai cấp tư sản dân tộc.", "Sự liên minh giữa các đảng tư sản với đảng cộng sản.", "Sự ra đời và lãnh đạo cách mạng của các đảng cộng sản.", "Sự liên minh giữa giai cấp tư sản với giai cấp vô sản."], ans: 2, note: "Nét mới nổi bật sau CTTG I là sự trưởng thành của giai cấp công nhân và sự ra đời của các Đảng Cộng sản." },
+          { id: "b6_18", type: "mc", q: "Câu 18. Trong thời gian thế kỉ XIX-đầu thế kỉ XX, chủ nghĩa thực dân thực hiện chính sách “chia để trị” ở Đông Nam Á, nhằm mục đích gì?", options: ["Khai sáng nền văn minh cho khu vực Đông Nam Á.", "Vơ vét nguồn tài nguyên thiên nhiên của khu vực.", "Xóa bỏ nền văn minh bản địa của Đông Nam Á.", "Nắm quyền cai trị trực tiếp đến các địa phương."], ans: 3, note: "Chính sách 'chia để trị' nhằm chia rẽ khối đoàn kết dân tộc và nắm quyền cai trị trực tiếp tới các vùng miền, địa phương." },
+          { id: "b6_19", type: "mc", q: "Câu 19. Sau nhiều thế kỉ là thuộc địa của chủ nghĩa thực dân, phần lớn các quốc gia Đông Nam Á vẫn là những nước", options: ["công nghiệp phát triển.", "nông nghiệp lạc hậu.", "công nghiệp mới.", "công nghiệp lạc hậu."], ans: 1, note: "Hậu quả của chính sách khai thác thuộc địa khiến các nước Đông Nam Á có nền kinh tế nghèo nàn, nông nghiệp lạc hậu." },
+          { id: "b6_20", type: "mc", q: "Câu 20. Trong thời gian thế kỉ XIX-đầu thế kỉ XX, nội dung nào sau đây là nguyên nhân sâu xa dẫn đến sự chia rẽ sâu sắc giữa các cộng đồng dân cư ở các nước Đông Nam Á?", options: ["Chính sách “chia để trị”.", "Chính sách “ngu dân”.", "Chính sách “Kinh tế chỉ huy”.", "Chính sách “Cướp ruộng”."], ans: 0, note: "Chính sách 'chia để trị' khoét sâu mâu thuẫn sắc tộc, tôn giáo, vùng miền để lại di chứng lâu dài." },
+          { id: "b6_21", type: "mc", q: "Câu 21. Chính sách cai trị của thực dân phương Tây tạo sự chuyển biến tích cực về kinh tế ở các nước Đông Nam Á chủ yếu trong lĩnh vực", options: ["công nghiệp.", "giao thông vận tải.", "nông nghiệp.", "du lịch."], ans: 1, note: "Để phục vụ khai thác và quân sự, thực dân đầu tư xây dựng hệ thống giao thông vận tải (đường sắt, cảng biển), tạo yếu tố tích cực ngoài ý muốn." },
+          { id: "b6_22", type: "mc", q: "Câu 22. Về kinh tế, sau khi giành được độc lập, phần lớn các quốc gia Đông Nam Á có nền kinh tế", options: ["công nghiệp phát triển.", "phụ thuộc vào nước ngoài.", "nông nghiệp phát triển.", "thương nghiệp phát triển."], ans: 1, note: "Nền kinh tế các nước Đông Nam Á sau độc lập còn nghèo nàn, lạc hậu và phụ thuộc nhiều vào nước ngoài." },
+          { id: "b6_23", type: "mc", q: "Câu 23. Chính sách nô dịch, áp đặt văn hóa ngoại lai của chính quyền thực dân tác động như thế nào đến nền văn hóa các dân tộc ở Đông Nam Á?", options: ["Cư dân Đông Nam Á được khai hóa văn minh.", "Thúc đẩy sự hòa hợp tôn giáo ở nhiều nước.", "Xói mòn những giá trị văn hóa truyền thống.", "Đặt cơ sở hình thành nền văn hóa truyền thống."], ans: 2, note: "Chính sách đồng hóa, nô dịch văn hóa làm xói mòn nhiều giá trị văn hóa truyền thống bản địa." },
+          { id: "b6_24", type: "mc", q: "Câu 24. Điểm khác biệt của các nước Việt Nam, Lào, Cam-pu-chia trong chiến lược phát triển kinh tế so với các nước In-đô-nê-xi-a, Ma-lai-xi-a là", options: ["thực hiện chiến lược công nghiệp hóa muộn hơn.", "tiến hành ngay sau khi chiến tranh thế giới thứ hai kết thúc.", "tiến hành sớm hơn so với các nước còn lại trong khu vực.", "không tiến hành công nghiệp hóa nền kinh tế."], ans: 0, note: "Do trải qua chiến tranh giải phóng kéo dài, Việt Nam, Lào, Campuchia tiến hành công nghiệp hóa muộn hơn." },
+          { id: "b6_25", type: "mc", q: "Câu 25. Nhận thức đúng đắn và thái độ phù hợp nhất của thế hệ trẻ Việt Nam hiện nay đối với lịch sử đấu tranh giành độc lập của các dân tộc Đông Nam Á là gì?", options: ["Trân trọng thành tựu độc lập và tích cực đóng góp vào sự hợp tác, phát triển khu vực.", "Rập khuôn mô hình phát triển kinh tế của các quốc gia tư sản thành công trong khu vực.", "Phủ nhận hoàn toàn giá trị lịch sử của các phong trào đấu tranh cứu nước trước đây.", "Ưu tiên tuyệt đối lợi ích quốc gia cá biệt và hạn chế mở rộng liên kết đa phương."], ans: 0, note: "Trân trọng lịch sử, giữ gìn hòa bình và tích cực thúc đẩy hợp tác, đoàn kết trong cộng đồng ASEAN." },
+          { id: "b6_26", type: "mc", q: "Câu 26. Từ thực tiễn lịch sử Việt Nam thời kỳ Pháp thuộc, hệ quả tiêu cực sâu sắc và kéo dài nhất của chính sách khai thác thuộc địa đối với nền kinh tế là gì?", options: ["Nền kinh tế bị cột chặt vào chính quốc, chậm phát triển và mất cân đối kéo dài.", "Sự sụp đổ hoàn toàn của các ngành nghề thủ công truyền thống tại các vùng nông thôn.", "Nền kinh tế thị trường tự do tư bản chủ nghĩa phát triển hoàn chỉnh trên toàn quốc.", "Xóa bỏ triệt để phương thức sản xuất phong kiến và hình thành công nghiệp hiện đại."], ans: 0, note: "Kinh tế Việt Nam bị cột chặt vào kinh tế Pháp, phát triển què quặt, mất cân đối và lạc hậu." },
+          {
+            id: "b6_27",
+            type: "tf",
+            q: "Câu 27. Đọc đoạn tư liệu sau đây:\n“Chính sách ngu dân, đầu độc người dân thuộc địa bằng rượu và thuốc phiện là việc làm có ý thức của chính quyền thực dân ở Đông Nam Á. Bằng chính sách ngu dân để dễ bề cai trị, chính quyền thuộc địa đã kìm hãm người dân bản xứ trong vòng ngu dốt, lạc hậu. Hầu hết người dân ở các nước thuộc địa Đông Nam Á đều mù chữ, phần lớn trẻ em đều không được cắp sách tới trường. Nạn đói – sự dốt nát – bị đầu độc là ba quốc nạn mà người dân dưới chính quyền thuộc địa phải gánh chịu.”\n(Lương Ninh (Chủ biên), Đông Nam Á: Lịch sử từ nguyên thuỷ đến ngày nay, NXB Chính trị quốc gia - Sự thật, Hà Nội, 2015, tr.399)",
+            statements: [
+              "a) Chính quyền thực dân ở Đông Nam Á đã thực hiện chính sách ngu dân và đầu độc người dân bằng rượu, thuốc phiện.",
+              "b) Mục đích của chính sách ngu dân là để chính quyền thực dân dễ bề cai trị và kìm hãm sự phát triển của người dân bản xứ.",
+              "c) Từ đoạn trích có thể rút ra nhận xét: trình độ dân trí thấp ở Đông Nam Á thời thuộc địa chủ yếu do chính sách cai trị có chủ ý của thực dân gây ra.",
+              "d) Đoạn trích cho thấy nguyên nhân sâu xa nhất dẫn đến nghèo đói, lạc hậu của các nước Đông Nam Á thời thuộc địa là do người dân bản xứ lười học, thiếu ý chí vươn lên."
+            ],
+            tfAns: [true, true, true, false],
+            note: "Ý d) Sai vì nguyên nhân dẫn đến nghèo đói, dốt nát là do chính sách cai trị tàn bạo, ngu dân của thực dân phương Tây."
+          },
+          {
+            id: "b6_28",
+            type: "tf",
+            q: "Câu 28. Đọc đoạn tư liệu sau đây:\n“Chúng lập ba chế độ khác nhau ở Trung, Nam, Bắc để ngăn cản việc thống nhất nước nhà của ta, để ngăn cản dân tộc ta đoàn kết.\n… Chúng ràng buộc dư luận, thi hành chính sách ngu dân. Chúng dùng thuốc phiện, rượu cồn để làm cho nòi giống ta suy nhược.\n…Về kinh tế, chúng bóc lột dân ta đến tận xương tủy, khiến cho dân ta nghèo nàn, thiếu thốn, nước ta xơ xác, tiêu điều”.\n(Hồ Chí Minh, Tuyên ngôn Độc lập, trích trong: Hồ Chí Minh, Toàn tập, tập 4, NXB Chính trị quốc gia Sự thật, Hà Nội, 2011, tr.1 – 2)",
+            statements: [
+              "a) Chế độ thực dân đã lập ba chế độ khác nhau ở Trung, Nam, Bắc để ngăn cản việc thống nhất nước nhà và sự đoàn kết của dân tộc ta.",
+              "b) Những tội ác của chính quyền thực dân đối với nhân dân ta được thể hiện toàn diện trên các lĩnh vực chính trị, kinh tế, văn hóa, giáo dục.",
+              "c) Một trong những chính sách cai trị của chính quyền thực dân được nhắc đến trong đoạn trích là chính sách “chia để trị”. Đây là chiêu bài truyền thống chúng chỉ áp dụng ở Việt Nam.",
+              "d) …“ràng buộc dư luận”, “chính sách ngu dân”, “dùng thuốc phiện, rượu cồn” là những chính sách và tội ác của chính quyền thực dân, nó gây ảnh hưởng lâu dài đối với thuộc địa."
+            ],
+            tfAns: [true, true, false, true],
+            note: "Ý c) Sai vì chính sách 'chia để trị' được chủ nghĩa thực dân áp dụng phổ biến ở hầu hết các thuộc địa trên thế giới, không chỉ ở Việt Nam."
+          }
+        ]
+      },
+      {
+        id: 7,
+        code: "BÀI 7",
+        title: "Khái quát về chiến tranh bảo vệ Tổ quốc trong lịch sử Việt Nam",
+        questions: [
+          { id: "b7_1", type: "mc", q: "Câu 1. Ở khu vực Đông Nam Á, Việt Nam có vị trí địa chiến lược nào sau đây?", options: ["Là cầu nối giữa Đông Nam Á lục địa và Đông Nam Á hải đảo.", "Nằm trên trục đường giao thông kết nối châu Á và châu Phi.", "Là quốc gia có diện tích và dân số lớn nhất Đông Nam Á.", "Lãnh thổ gồm cả Đông Nam Á lục địa và Đông Nam Á hải đảo."], ans: 0, note: "Việt Nam là cầu nối giữa Đông Nam Á lục địa với Đông Nam Á hải đảo, cửa ngõ ra biển của nhiều vùng." },
+          { id: "b7_2", type: "mc", q: "Câu 2. Nguyên nhân chủ yếu khiến Việt Nam luôn phải tiến hành nhiều cuộc chiến tranh bảo vệ Tổ quốc là?", options: ["do có nhiều thế lực ngoại bang tiến hành xâm lược.", "Việt Nam là nơi diễn ra các cuộc chiến tranh thế giới.", "Việt Nam có nền kinh tế phát triển nhất khu vực Đông Nam Á.", "Việt Nam có nguồn tài nguyên khoáng sản nhiều nhất thế giới."], ans: 0, note: "Do vị trí địa chiến lược quan trọng và tài nguyên phong phú nên Việt Nam thường xuyên bị các thế lực ngoại xâm nhòm ngó, xâm lược." },
+          { id: "b7_3", type: "mc", q: "Câu 3. Trong lịch sử Việt Nam, chiến tranh bảo vệ Tổ quốc có vai trò quyết định đối với", options: ["sự sinh tồn và phát triển của dân tộc Việt Nam.", "chính sách đối nội, đối ngoại của đất nước.", "chiều hướng phát triển kinh tế của đất nước.", "tình hình văn hóa - xã hội của quốc gia."], ans: 0, note: "Chiến tranh bảo vệ Tổ quốc có vai trò sống còn, quyết định sự sinh tồn và phát triển của dân tộc." },
+          { id: "b7_4", type: "mc", q: "Câu 4. Nội dung nào sau đây phản ánh đúng vai trò của các cuộc chiến tranh bảo vệ Tổ quốc trong lịch sử dân tộc Việt Nam?", options: ["Góp phần bảo vệ vững chắc nền độc lập, giữ gìn bản sắc văn hóa dân tộc.", "Góp phần đánh bại chủ nghĩa thực dân cũ trên phạm vi toàn thế giới.", "Làm thất bại các âm mưu xâu xé Việt Nam của các cường quốc.", "Làm thay đổi cục diện chính trị trên phạm vi toàn thế giới."], ans: 0, note: "Bảo vệ vững chắc độc lập, chủ quyền, toàn vẹn lãnh thổ và giữ gìn bản sắc văn hóa dân tộc." },
+          { id: "b7_5", type: "mc", q: "Câu 5. Trong suốt tiến trình lịch sử, chiến tranh bảo vệ Tổ quốc của nhân dân Việt Nam có ý nghĩa", options: ["góp phần định hình bản sắc văn hóa truyền thống dân tộc.", "tạo điều kiện cho Việt Nam hội nhập với quốc tế sâu rộng.", "khẳng định Việt Nam là cường quốc về quân sự, kinh tế.", "hình thành và nâng cao lòng tự hào, ý thức tự cường dân tộc."], ans: 3, note: "Khơi dậy, hun đúc lòng yêu nước, niềm tự hào và ý thức tự cường dân tộc sâu sắc." },
+          { id: "b7_6", type: "mc", q: "Câu 6. Trong lịch sử chống giặc ngoại xâm của dân tộc Việt Nam đến trước Cách mạng tháng Tám năm 1945, cuộc kháng chiến nào sau đây không giành được thắng lợi?", options: ["Kháng chiến chống quân Nam Hán của Ngô Quyền.", "Kháng chiến chống quân Thanh của Quang Trung.", "Kháng chiến chống quân Mông - Nguyên của nhà Trần.", "Kháng chiến chống Pháp của triều đình nhà Nguyễn."], ans: 3, note: "Cuộc kháng chiến chống thực dân Pháp (1858-1884) của triều đình nhà Nguyễn thất bại, Việt Nam rơi vào ách đô hộ của Pháp." },
+          { id: "b7_7", type: "mc", q: "Câu 7. Trong lịch sử chống giặc ngoại xâm của dân tộc Việt Nam đến trước Cách mạng tháng Tám năm 1945, cuộc kháng chiến nào sau đây không giành được thắng lợi?", options: ["Kháng chiến chống quân Nam Hán của Ngô Quyền.", "Kháng chiến chống quân Thanh của Quang Trung.", "Kháng chiến chống quân Mông - Nguyên của nhà Trần.", "Kháng chiến chống quân Minh xâm lược của nhà Hồ."], ans: 3, note: "Cuộc kháng chiến chống quân Minh (1406-1407) của nhà Hồ không thành công." },
+          { id: "b7_8", type: "mc", q: "Câu 8. Trong lịch sử chống giặc ngoại xâm của dân tộc Việt Nam đến trước Cách mạng tháng Tám năm 1945, cuộc kháng chiến nào sau đây không giành được thắng lợi?", options: ["Kháng chiến chống quân Nam Hán của Ngô Quyền.", "Kháng chiến chống quân Thanh của Quang Trung.", "Kháng chiến chống quân Mông - Nguyên của nhà Trần.", "Kháng chiến chống quân Triệu của An Dương Vương."], ans: 3, note: "Năm 179 TCN, cuộc kháng chiến chống quân Triệu của An Dương Vương thất bại, mở đầu thời kì Bắc thuộc." },
+          { id: "b7_9", type: "mc", q: "Câu 9. Trong cuộc kháng chiến chống Tống (1075-1077), quân và dân nhà Lý đã giành được thắng lợi nào sau đây?", options: ["Chiến thắng Rạch Gầm-Xoài Mút.", "Chiến thắng Ngọc Hồi-Đống Đa.", "Chiến thắng trên sông Như Nguyệt.", "Chiến thắng Tây Kết, Hàm Tử."], ans: 2, note: "Phòng tuyến sông Như Nguyệt (1077) dưới sự chỉ huy của Lý Thường Kiệt đã đánh tan quân Tống." },
+          { id: "b7_10", type: "mc", q: "Câu 10. Trong cuộc kháng chiến chống quân Xiêm (1785), nghĩa quân Tây Sơn đã giành được thắng lợi nào sau đây?", options: ["Chiến thắng Rạch Gầm-Xoài Mút.", "Chiến thắng Ngọc Hồi-Đống Đa.", "Chiến thắng trên sông Như Nguyệt.", "Chiến thắng Tây Kết, Hàm Tử."], ans: 0, note: "Trận Rạch Gầm - Xoài Mút (1785) do Nguyễn Huệ chỉ huy đã tiêu diệt 5 vạn quân Xiêm." },
+          { id: "b7_11", type: "mc", q: "Câu 11. Trong cuộc kháng chiến chống quân Thanh (1789), nghĩa quân Tây Sơn đã giành được thắng lợi nào sau đây?", options: ["Chiến thắng Rạch Gầm-Xoài Mút.", "Chiến thắng Ngọc Hồi-Đống Đa.", "Chiến thắng trên sông Như Nguyệt.", "Chiến thắng Tây Kết, Hàm Tử."], ans: 1, note: "Chiến thắng Ngọc Hồi - Đống Đa (Xuân Kỷ Dậu 1789) của vua Quang Trung đánh tan 29 vạn quân Thanh." },
+          { id: "b7_12", type: "mc", q: "Câu 12. Thắng lợi của ba lần kháng chiến chống quân xâm lược Mông - Nguyên ở thế kỉ XIII gắn liền với sự lãnh đạo của vương triều nào?", options: ["Nhà Tiền Lê.", "Nhà Lý.", "Nhà Trần.", "Nhà Hồ."], ans: 2, note: "Vương triều nhà Trần lãnh đạo quân dân Đại Việt 3 lần đánh thắng quân Mông - Nguyên (1258, 1285, 1287-1288)." },
+          { id: "b7_13", type: "mc", q: "Câu 13. Năm 1075 – 1076, để ngăn chặn sự xâm lược của quân Tống, Lý Thường Kiệt đã thực hiện kế sách gì?", options: ["Dàn trận, đón đánh quân địch khi chúng vừa sang biên giới.", "Vận động lực lượng đồng bào thiểu số cùng tham gia đánh giặc.", "Dựng lên những phòng tuyến vững chắc dọc biên giới.", "“Tiên phát chế nhân” chủ động tập kích quân địch."], ans: 3, note: "Lý Thường Kiệt thực hiện chủ trương độc đáo 'Tiên phát chế nhân' (ngồi yên đợi giặc không bằng đem quân đánh trước để chặn thế mạnh của giặc)." },
+          { id: "b7_14", type: "mc", q: "Câu 14. Nội dung nào dưới đây phản ánh đúng nguyên nhân thắng lợi của quân và dân ta trong các cuộc kháng chiến chống ngoại xâm đến trước Cách mạng tháng Tám năm 1945?", options: ["Các triều đại phong kiến luôn ưu tiên phát triển quân đội.", "Đề ra các chính sách phù hợp để xây dựng và phát triển đất nước.", "Thực hiện các chính sách ngoại giao mềm dẻo và linh hoạt.", "Những người lãnh đạo, chỉ huy kháng chiến đều có tài năng, mưu lược."], ans: 3, note: "Tài năng quân sự, mưu lược xuất sắc của các vị tướng lĩnh, người lãnh đạo (Ngô Quyền, Lý Thường Kiệt, Trần Hưng Đạo, Quang Trung...)." },
+          { id: "b7_15", type: "mc", q: "Câu 15. Nội dung nào sau đây không phải là truyền thống tốt đẹp của dân tộc Việt Nam được hun đúc nên từ lịch sử chống giặc ngoại xâm?", options: ["Lòng yêu nước tha thiết.", "Tinh thần đoàn kết keo sơn.", "Giải quyết tranh chấp bằng bạo lực.", "Trí thông minh sáng tạo."], ans: 2, note: "Dân tộc Việt Nam luôn yêu chuộng hòa bình, nhân nghĩa, không chủ trương giải quyết tranh chấp bằng bạo lực." },
+          { id: "b7_16", type: "mc", q: "Câu 16. Trong suốt quá trình lịch sử, dân tộc Việt Nam luôn phải đối phó với nhiều thế lực ngoại xâm và tiến hành nhiều cuộc chiến tranh bảo vệ Tổ quốc vì một trong những lí do nào sau đây?", options: ["Là quốc gia có vị trí địa chiến lược quan trọng.", "Được xem là cái nôi của văn minh nhân loại.", "Là trung tâm văn hóa bậc nhất phương Đông.", "Là một quốc gia chưa có độc lập, chủ quyền."], ans: 0, note: "Vị trí địa chiến lược trọng yếu ở Đông Nam Á khiến Việt Nam luôn là mục tiêu nhòm ngó của ngoại xâm." },
+          { id: "b7_17", type: "mc", q: "Câu 17. Trong suốt quá trình lịch sử, dân tộc Việt Nam luôn phải đối phó với nhiều thế lực ngoại xâm và tiến hành nhiều cuộc chiến tranh bảo vệ Tổ quốc vì một trong những lí do nào sau đây?", options: ["Có tài nguyên phong phú, dân cư đông đúc.", "Được xem là cái nôi của văn minh nhân loại.", "Là trung tâm văn hóa bậc nhất phương Đông.", "Là một quốc gia chưa có độc lập, chủ quyền."], ans: 0, note: "Nguồn tài nguyên thiên nhiên phong phú và vị trí chiến lược là yếu tố thu hút các thế lực xâm lược." },
+          { id: "b7_18", type: "mc", q: "Câu 18. Năm 1075 – 1076, Lý Thường Kiệt đã thực hiện kế sách “tiên phát chế nhân” tấn công vào đất Tống nhằm mục đích gì?", options: ["Tiêu diệt lực lượng chủ lực và cơ quan đầu não của quân Tống.", "Đánh bại âm mưu xâm lược nước ta của quân Tống.", "Chiếm giữ các vị trí trọng yếu trên đất Tống.", "Ngăn chặn âm mưu xâm lược của quân Tống."], ans: 3, note: "Tập kích tiêu hủy kho tàng, căn cứ hậu cần của địch nhằm làm chậm bước tiến và ngăn chặn âm mưu xâm lược." },
+          { id: "b7_19", type: "mc", q: "Câu 19. Nội dung nào dưới đây phản ánh đúng nguyên nhân thắng lợi của quân và dân ta trong các cuộc kháng chiến chống ngoại xâm đến trước Cách mạng tháng Tám năm 1945?", options: ["Hệ thống pháp luật được hoàn thiện qua các triều đại.", "Chính trị ổn định, Kinh tế phát triển mạnh.", "Quân đội mạnh và được trang bị khí giới hiện đại.", "Kế sách đánh giặc đúng đắn và linh hoạt."], ans: 3, note: "Kế sách đánh giặc đúng đắn, nghệ thuật quân sự độc đáo, sáng tạo (lấy ít địch nhiều, lấy yếu chống mạnh)." },
+          { id: "b7_20", type: "mc", q: "Câu 20. Nội dung nào dưới đây là nguyên nhân khách quan góp phần đưa đến thắng lợi của quân và dân ta trong các cuộc kháng chiến chống ngoại xâm?", options: ["Quân địch gặp nhiều khó khăn trong chiến tranh xâm lược.", "Nghệ thuật quân sự độc đáo, sáng tạo và phù hợp với từng trận chiến.", "Nhân dân Việt Nam có lòng yêu nước nồng nàn.", "Đều là những cuộc chiến tranh chính nghĩa, bảo vệ độc lập dân tộc."], ans: 0, note: "Nguyên nhân khách quan: quân xâm lược hành quân xa, không quen địa hình, thời tiết và gặp khó khăn về hậu cần." },
+          { id: "b7_21", type: "mc", q: "Câu 21. Nội dung nào sau đây không phải là nguyên nhân thắng lợi của các cuộc chiến tranh bảo vệ Tổ quốc của nhân dân Việt Nam trước năm 1945?", options: ["Các cuộc kháng chiến của nhân dân Việt Nam đều diễn ra dưới tính chất chính nghĩa.", "Sự đoàn kết một lòng của toàn thể nhân dân Việt Nam qua các cuộc đấu tranh.", "Kế sách đúng đắn, nghệ thuật quân sự độc đáo, linh hoạt, sáng tạo trong kháng chiến.", "Tương quan lực lượng chênh lệch theo hướng có lợi cho nhân dân Việt Nam."], ans: 3, note: "Thực tế tương quan lực lượng ban đầu luôn chênh lệch bất lợi cho ta (quân địch đông và mạnh hơn nhiều lần)." },
+          { id: "b7_22", type: "mc", q: "Câu 22. Nội dung nào sau đây không phản ánh đúng nguyên nhân thắng lợi của chiến thắng Bạch Đằng (năm 938)?", options: ["Quân Nam Hán chủ quan, hiếu chiến, không thông thạo địa hình.", "Nhân dân Việt Nam có tinh thần yêu nước, ý chí đấu tranh bất khuất.", "Quân Nam Hán lực lượng ít, khí thế chiến đấu kém cỏi, vũ khí thô sơ.", "Tài thao lược và vai trò chỉ huy của Ngô Quyền cùng các tướng lĩnh khác."], ans: 2, note: "Quân Nam Hán có lực lượng đông đảo và thuyền chiến lớn, không phải lực lượng ít hay vũ khí thô sơ." },
+          { id: "b7_23", type: "mc", q: "Câu 23. Nội dung nào dưới đây không phải là nguyên nhân thắng lợi của quân và dân ta trong các cuộc kháng chiến chống ngoại xâm đến trước Cách mạng tháng Tám năm 1945?", options: ["Trang thiết bị vũ khí chiến tranh hiện đại của quân đội ta.", "Nghệ thuật quân sự độc đáo, sáng tạo và phù hợp với từng trận chiến.", "Nhân dân Việt Nam có lòng yêu nước nồng nàn.", "Đều là những cuộc chiến tranh chính nghĩa, bảo vệ độc lập dân tộc."], ans: 0, note: "Vũ khí của quân đội ta thời phong kiến còn thô sơ so với kẻ thù, thắng lợi nhờ trí tuệ và lòng yêu nước." },
+          { id: "b7_24", type: "mc", q: "Câu 24. Nội dung nào sau đây không phải là nguyên nhân dẫn đến thất bại của nhà Hồ trong cuộc kháng chiến chống quân Minh ở thế kỉ XV?", options: ["Sử dụng thế đánh phòng ngự, xây thành cố thủ.", "Không nhận được sự ủng hộ to lớn của nhân dân.", "Triều đình chỉ chú trọng xây dựng quân chính quy.", "Sử dụng vũ khí, phương tiện chiến tranh lạc hậu."], ans: 3, note: "Nhà Hồ chế tạo được súng thần cơ và thuyền chiến cổ lâu rất tiên tiến, thất bại là do mất lòng dân và sai lầm về đường lối phòng ngự bị động." },
+          { id: "b7_25", type: "mc", q: "Câu 25. Cuộc kháng chiến chống Pháp của nhân dân Việt Nam (1858-1884) thất bại vì lí do chủ yếu nào sau đây?", options: ["Nhân dân Việt Nam không có tinh thần yêu nước.", "Hạn chế về giai cấp lãnh đạo và đường lối đấu tranh.", "Quân Pháp luôn huy động lực lượng áp đảo, vũ khí mạnh.", "Phong trào đấu tranh của nhân dân diễn ra chưa sôi nổi."], ans: 1, note: "Nguyên nhân chủ yếu khiến kháng chiến chống Pháp thất bại là sự bảo thủ, thiếu đường lối đúng đắn của triều đình nhà Nguyễn." },
+          { id: "b7_26", type: "mc", q: "Câu 26. Cuộc kháng chiến chống Pháp của nhân dân Việt Nam (1858-1884) thất bại vì lí do chủ yếu nào sau đây?", options: ["Nhân dân Việt Nam không có tinh thần yêu nước.", "Triều đình nhà Nguyễn không quyết tâm chống giặc.", "Quân Pháp luôn huy động lực lượng áp đảo, vũ khí mạnh.", "Phong trào đấu tranh của nhân dân diễn ra chưa sôi nổi."], ans: 1, note: "Triều đình nhà Nguyễn thiếu quyết tâm kháng chiến, ảo tưởng thương lượng và lần lượt kí các hiệp ước đầu hàng." },
+          { id: "b7_27", type: "mc", q: "Câu 27. Điểm tương đồng trong cách thức kết thúc chiến tranh của cuộc kháng chiến chống Tống thời Lý và kháng chiến chống quân Mông - Nguyên thời Trần là", options: ["dùng áp lực quân sự buộc quân thù phải ký hòa ước.", "áp dụng cách thức đánh nhanh, thắng nhanh để tiêu diệt địch.", "chủ động giảng hòa trên chiến thắng để giữ gìn hòa hiếu.", "quyết tâm tiêu diệt hoàn toàn tàn dư quân giặc, bảo vệ lãnh thổ."], ans: 2, note: "Cả nhà Lý và nhà Trần đều chủ động giảng hòa, mở lối thoát danh dự cho giặc trên thế thắng để giữ hòa hiếu lâu dài." },
+          { id: "b7_28", type: "mc", q: "Câu 28. Trong công cuộc xây dựng và bảo vệ Tổ quốc Việt Nam hiện nay, chúng ta có thể vận dụng bài học kinh nghiệm nào từ thắng lợi của ba lần kháng chiến chống quân xâm lược Mông - Nguyên dưới thời Trần?", options: ["Tiến công giặc một cách thần tốc, bất ngờ.", "Tập trung vào việc xây dựng thành lũy kiên cố.", "Bồi dưỡng sức dân, củng cố khối đoàn kết dân tộc.", "Chủ động tấn công để chặn trước thế mạnh của giặc."], ans: 2, note: "Bài học 'khoan thư sức dân để làm kế sâu rễ bền gốc' và phát huy sức mạnh đại đoàn kết toàn dân của nhà Trần." },
+          { id: "b7_29", type: "mc", q: "Câu 29. Cuộc kháng chiến chống quân xâm lược Minh của nhà Hồ (1406 - 1407) thất bại đã để lại bài học kinh nghiệm nào cho các cuộc chiến đấu chống ngoại xâm, bảo vệ Tổ quốc sau này?", options: ["Xây dựng thành lũy chiến đấu kiên cố.", "Quy tụ những tướng lĩnh tài giỏi.", "Đoàn kết được lực lượng toàn dân.", "Xây dựng lực lượng quân sự mạnh."], ans: 2, note: "Bài học xương máu về việc phải quy tụ, đoàn kết sức mạnh của toàn dân ('chở thuyền cũng là dân, lật thuyền cũng là dân')." },
+          { id: "b7_30", type: "mc", q: "Câu 30. Thực tiễn các chiến tranh bảo vệ Tổ quốc của nhân dân Việt Nam đã để lại bài học kinh nghiệm quý báu nào sau đây?", options: ["Duy trì chính sách đối ngoại hòa bình, láng giềng thân thiện.", "Chủ động hòa hiếu với các nước lớn để tránh nguy cơ chiến tranh.", "Lấy sức mạnh nội tại của quốc gia làm nền tảng duy trì hòa bình.", "Giữ gìn bản sắc văn hóa, không hòa nhập với văn hóa bên ngoài."], ans: 2, note: "Xây dựng và củng cố sức mạnh nội tại toàn diện của đất nước là nền tảng vững chắc nhất để bảo vệ hòa bình." },
+          {
+            id: "b7_31",
+            type: "tf",
+            q: "Câu 31. Cho đoạn tư liệu sau đây:\n“Trong kháng chiến chống ngoại xâm, nhất là đối với một kẻ thù hung bạo và có tiềm lực mạnh, tổ tiên chúng ta còn phải chú ý đặc biệt đến việc củng cố nội bộ lãnh thổ. Phải xây dựng đường sá, cầu cống, vét sông, khơi nguồn thường xuyên để có thể nhanh chóng chuyển quân rút lui chiến lược hay tổng phản công nhanh chóng,…”\n(Trương Hữu Quýnh, “Tác dụng của kháng chiến chống ngoại xâm đối với sự hình thành của dân tộc Việt Nam”, Tạp chí Nghiên cứu Lịch sử, số 5, 1981, tr.23)",
+            statements: [
+              "a) Trong kháng chiến chống ngoại xâm, tổ tiên ta chú trọng xây dựng đường sá, cầu cống, sông ngòi.",
+              "b) Việc xây dựng và cải tạo hệ thống giao thông, thủy lợi trong kháng chiến nhằm phục vụ trực tiếp cho hoạt động quân sự như rút lui chiến lược và phản công.",
+              "c) Từ đoạn trích có thể rút ra bài học rằng: trong chiến tranh, ngoài lực lượng quân đội, việc chuẩn bị cơ sở hạ tầng cũng giữ vai trò quan trọng.",
+              "d) Đoạn trích cho thấy tư duy quân sự của tổ tiên ta mang tính bị động, chỉ tập trung đối phó khi chiến tranh xảy ra."
+            ],
+            tfAns: [true, true, true, false],
+            note: "Ý d) Sai vì việc thường xuyên xây dựng hạ tầng, chuẩn bị từ sớm thể hiện tư duy quân sự chủ động, chiến lược của tổ tiên ta."
+          },
+          {
+            id: "b7_32",
+            type: "tf",
+            q: "Câu 32. Cho đoạn tư liệu sau đây:\n“Khi nước triều lên, Quyền sai người đem thuyền nhẹ ra khiêu chiến, giả thua chạy để dụ địch đuổi theo. Hoằng Tháo quả nhiên tiến quân vào. Khi binh thuyền đã vào trong vùng cắm cọc, nước triều rút, cọc nhô lên Quyền bèn tiến quân ra đánh, ai nấy đều liều chết chiến đấu. Quân Hoằng Tháo không kịp sửa thuyền mà nước triều rút rất gấp, thuyền đều mắc vào cọc mà lật úp, rối loạn tan vỡ”.\n(Ngô Sĩ Liên và các sử thần triều Hậu Lê, Đại Việt sử kí toàn thư, Tập 1, NXB Khoa học xã hội, Hà Nội, 1998, tr.203)",
+            statements: [
+              "a) Đoạn trích cung cấp thông tin về diễn biến của cuộc kháng chiến chống quân Nam Hán năm 938 do Ngô Quyền lãnh đạo.",
+              "b) Ngô Quyền đã lợi dụng địa thế hiểm trở của vùng cửa sông Bạch Đằng và quy luật lên xuống của thủy triều để bố trí trận địa quyết chiến với quân Nam Hán.",
+              "c) Kế sách cắm cọc dưới lòng sông, lợi dụng thủy triều được nhắc đến trong đoạn trích là kế sách đánh giặc độc đáo, chưa từng có ở giai đoạn trước và sau đó trong lịch sử chống ngoại xâm của dân tộc.",
+              "d) Chiến thắng Bạch Đằng năm 938 của Ngô Quyền đã kết thúc 1000 năm Bắc thuộc, mở ra thời đại độc lập tự chủ lâu dài cho dân tộc và khẳng định hào khí Việt Nam."
+            ],
+            tfAns: [true, true, false, true],
+            note: "Ý c) Sai vì kế sách đóng cọc trên sông Bạch Đằng tiếp tục được Lê Hoàn (981) và Trần Hưng Đạo (1288) kế thừa, phát huy rực rỡ về sau."
+          }
+        ]
+      },
+      {
+        id: 8,
+        code: "BÀI 8",
+        title: "Một số cuộc khởi nghĩa và chiến tranh giải phóng trong lịch sử Việt Nam (từ thế kỉ III TCN đến cuối thế kỉ XIX)",
+        questions: [
+          { id: "b8_1", type: "mc", q: "Câu 1. Các cuộc khởi nghĩa trong thời Bắc thuộc của nhân dân Việt Nam diễn ra trong bối cảnh nào sau đây?", options: ["Đất nước có độc lập, chủ quyền.", "Đất nước mất độc lập, tự chủ.", "Trung Quốc bị Mông Cổ đô hộ.", "Nhân dân Việt Nam đã bị đồng hóa."], ans: 1, note: "Thời Bắc thuộc (179 TCN - 938), đất nước bị các triều đại phong kiến phương Bắc đô hộ, mất độc lập, tự chủ." },
+          { id: "b8_2", type: "mc", q: "Câu 2. Cuộc khởi nghĩa nào sau đây mở đầu thời kì đấu tranh chống Bắc thuộc của nhân dân Việt Nam?", options: ["Hai Bà Trưng.", "Bà Triệu.", "Lý Bí.", "Phùng Hưng."], ans: 0, note: "Khởi nghĩa Hai Bà Trưng (năm 40) là cuộc khởi nghĩa lớn mở đầu thời kì đấu tranh chống Bắc thuộc." },
+          { id: "b8_3", type: "mc", q: "Câu 3. Trong thời kì đấu tranh chống Bắc thuộc, cuộc khởi nghĩa nào sau đây của nhân dân Việt Nam đã giành được thắng lợi và lập ra nhà nước Vạn Xuân?", options: ["Hai Bà Trưng.", "Bà Triệu.", "Lý Bí.", "Phùng Hưng."], ans: 2, note: "Năm 542, Lý Bí lãnh đạo khởi nghĩa chống nhà Lương thắng lợi, năm 544 lập ra nước Vạn Xuân." },
+          { id: "b8_4", type: "mc", q: "Câu 4. Cuộc đấu tranh chống ngoại xâm nào sau đây của nhân dân Việt Nam diễn ra trong thời kỳ Bắc thuộc?", options: ["Khởi nghĩa Nguyễn Trung Trực.", "Khởi nghĩa Phùng Hưng.", "Phong trào Tây Sơn.", "Khởi nghĩa Trương Định."], ans: 1, note: "Khởi nghĩa Phùng Hưng (cuối thế kỉ VIII) chống ách đô hộ của nhà Đường diễn ra trong thời kì Bắc thuộc." },
+          { id: "b8_5", type: "mc", q: "Câu 5. Năm 776, Phùng Hưng đã lãnh đạo người Việt nổi dậy đấu tranh chống lại ách cai trị của", options: ["nhà Hán.", "nhà Ngô.", "nhà Tùy.", "nhà Đường."], ans: 3, note: "Phùng Hưng lãnh đạo nhân dân khởi nghĩa chống chính quyền đô hộ nhà Đường." },
+          { id: "b8_6", type: "mc", q: "Câu 6. Sự kiện nào sau đây đã kết thúc hoàn toàn hơn 1000 năm đô hộ của phong kiến phương Bắc, mở ra thời kì độc lập, tự chủ lâu dài cho dân tộc Việt Nam?", options: ["Khởi nghĩa Phùng Hưng lật đổ ách đô hộ của nhà Đường, giành quyền tự chủ.", "Khởi nghĩa Lý Bí chống nhà Lương thắng lợi, lập ra nhà nước Vạn Xuân.", "Trận chiến trên sông Bạch Đằng (938) do Ngô Quyền lãnh đạo thắng lợi.", "Cuộc khởi nghĩa Lam Sơn do Lê Lợi lãnh đạo kết thúc thắng lợi hoàn toàn."], ans: 2, note: "Chiến thắng Bạch Đằng năm 938 của Ngô Quyền chấm dứt vĩnh viễn thời kì Bắc thuộc." },
+          { id: "b8_7", type: "mc", q: "Câu 7. Cuộc khởi nghĩa nào sau đây của nhân dân Việt Nam có nhiệm vụ lật đổ ách thống trị của nhà Minh?", options: ["Khởi nghĩa Lam Sơn.", "Khởi nghĩa Tây Sơn.", "Khởi nghĩa Lý Bí.", "Khởi nghĩa Phùng Hưng."], ans: 0, note: "Khởi nghĩa Lam Sơn (1418-1427) do Lê Lợi lãnh đạo nhằm đánh đuổi quân Minh, khôi phục độc lập." },
+          { id: "b8_8", type: "mc", q: "Câu 8. Cuộc khởi nghĩa Lam Sơn của nhân dân Đại Việt chống lại quân xâm lược nào?", options: ["Nhà Hán.", "Nhà Tống.", "Nhà Nguyên.", "Nhà Minh."], ans: 3, note: "Khởi nghĩa Lam Sơn chống lại ách đô hộ tàn bạo của nhà Minh (1407-1427)." },
+          { id: "b8_9", type: "mc", q: "Câu 9. Năm 1407, sau khi cuộc kháng chiến của nhà Hồ thất bại nước ta rơi vào ách thống trị của triều đại phong kiến Trung Quốc nào?", options: ["Nhà Hán.", "Nhà Đường.", "Nhà Minh.", "Nhà Tống."], ans: 2, note: "Năm 1407, nhà Minh đặt ách đô hộ lên Đại Việt." },
+          { id: "b8_10", type: "mc", q: "Câu 10. Khởi nghĩa Lam Sơn (1418-1427) diễn ra trong bối cảnh nào sau đây?", options: ["Đại Việt bị nhà Nguyên cai trị.", "Đại Việt bị nhà Minh đô hộ.", "Đại Việt bị chia cắt làm hai Đàng.", "Đại Việt có độc lập, chủ quyền."], ans: 1, note: "Đại Việt đang nằm dưới ách đô hộ hà khắc và chính sách đồng hóa của nhà Minh." },
+          { id: "b8_11", type: "mc", q: "Câu 11. Tháng 10 - 1427, gắn với thắng lợi nào sau đây của nghĩa quân Lam Sơn trong kháng chiến chống giặc Minh?", options: ["Giải phóng vùng đất Nghệ An.", "Chi Lăng – Xương Giang.", "Chiếm thành Đông Quan.", "Tốt Động – Chúc Động."], ans: 1, note: "Tháng 10/1427, chiến thắng Chi Lăng - Xương Giang đập tan hoàn toàn viện binh của Liễu Thăng, buộc Vương Thông phải xin hàng." },
+          { id: "b8_12", type: "mc", q: "Câu 12. Nội dung nào dưới đây phản ánh đúng ý nghĩa của khởi nghĩa Lam Sơn (1418 - 1427)?", options: ["Từ một cuộc khởi nghĩa địa phương đã phát triển thành phong trào dân tộc rộng lớn.", "Lật đổ chính quyền phong kiến Nguyễn-Trịnh, xoá bỏ tình trạng chia cắt đất nước.", "Đập tan các thế lực ngoại xâm hùng mạnh, bảo vệ vững chắc nền độc lập dân tộc.", "Đập tan âm mưu thủ tiêu nền văn hoá Đại Việt, mở ra thời kì phát triển mới của đất nước."], ans: 3, note: "Khởi nghĩa Lam Sơn đánh đuổi quân Minh, đập tan âm mưu đồng hóa, thủ tiêu văn hóa Đại Việt và mở ra thời kì phát triển mới." },
+          { id: "b8_13", type: "mc", q: "Câu 13. Thắng lợi của cuộc khởi nghĩa nào sau đây đã đưa đến sự thành lập nhà Lê sơ?", options: ["Khởi nghĩa Lý Bí.", "Khởi nghĩa Lam Sơn.", "Khởi nghĩa Phùng Hưng.", "Khởi nghĩa Hai Bà Trưng."], ans: 1, note: "Sau thắng lợi của khởi nghĩa Lam Sơn, năm 1428 Lê Lợi lên ngôi hoàng đế, lập ra triều đại nhà Lê sơ." },
+          { id: "b8_14", type: "mc", q: "Câu 14. Năm 1418 - 1427, khởi nghĩa Lam Sơn do Lê Lợi lãnh đạo nổ ra và giành thắng lợi đã", options: ["đập tan âm mưu thủ tiêu văn hóa Đại Việt.", "mở ra thời kì độc lập tự chủ cho dân tộc.", "tạo điều kiện cho sự giao thoa văn hóa hai nước.", "thống nhất được các vùng lãnh thổ bị chia cắt."], ans: 0, note: "Thắng lợi của khởi nghĩa Lam Sơn đã bảo vệ nền độc lập và đập tan âm mưu hủy diệt văn hóa Đại Việt của nhà Minh." },
+          { id: "b8_15", type: "mc", q: "Câu 15. Nội dung nào sau đây phản ánh không đúng về cuộc khởi nghĩa Lam Sơn (1418 - 1427)?", options: ["Từ quy mô địa phương phát triển thành cuộc chiến tranh trên phạm vi cả nước.", "Mang tính chất chính nghĩa, giải phóng dân tộc và tính nhân dân sâu sắc.", "Mang tính dân chủ, dùng sức mạnh quân sự đè bẹp ý chí xâm lược kẻ thù.", "Thể hiện tư tưởng nhân nghĩa, kết thúc chiến tranh độc đáo bằng nghị hòa."], ans: 2, note: "Khởi nghĩa Lam Sơn là cuộc chiến tranh giải phóng dân tộc thời phong kiến, không mang tính chất 'dân chủ'." },
+          { id: "b8_16", type: "mc", q: "Câu 16. Nguyên nhân sâu xa dẫn đến bùng nổ các cuộc đấu tranh của nhân dân Việt Nam thời Bắc thuộc là", options: ["nhân dân Việt Nam đã thiết lập được chính quyền vững mạnh.", "chính quyền đô hộ của phương Bắc khủng hoảng, tổ chức lỏng lẻo.", "do ách cai trị, bóc lột nặng nề của chính quyền đô hộ phương Bắc.", "do mâu thuẫn của các thủ lĩnh người Việt với chính quyền đô hộ."], ans: 2, note: "Ách áp bức, bóc lột tàn bạo và chính sách đồng hóa của các triều đại phong kiến phương Bắc là nguyên nhân sâu xa." },
+          { id: "b8_17", type: "mc", q: "Câu 17. Nghệ thuật quân sự nào sau đây trong kháng chiến chống Tống thời Lý tiếp tục được kế thừa và phát huy trong khởi nghĩa Lam Sơn?", options: ["Tiên phát chế nhân.", "Dĩ đoãn chế trường.", "Đánh nhanh, thắng nhanh.", "Chủ động kết thúc chiến tranh."], ans: 3, note: "Chủ động kết thúc chiến tranh bằng biện pháp hòa bình (Hội thề Đông Quan, cấp thuyền ngựa cho quân Minh về nước) trên thế thắng." },
+          { id: "b8_18", type: "mc", q: "Câu 18. Nội dung nào sau đây không phải là bài học lịch sử được rút ra từ các cuộc khởi nghĩa và chiến tranh giải phóng trong lịch sử Việt Nam?", options: ["Bài học về xây dựng và tập hợp lực lượng.", "Xây dựng khối đại đoàn kết toàn dân.", "Nghệ thuật quân sự sáng tạo, phong phú.", "Chủ động khơi mào đấu tranh quân sự."], ans: 3, note: "Việt Nam luôn chủ trương hòa bình, chỉ cầm vũ khí khi buộc phải tự vệ, không chủ động khơi mào chiến tranh." },
+          { id: "b8_19", type: "mc", q: "Câu 19. Thế hệ trẻ Việt Nam hiện nay thể hiện thái độ trân trọng và nối tiếp truyền thống đấu tranh bảo vệ Tổ quốc đúng đắn nhất qua hành động nào?", options: ["Tự hào về lịch sử, tích cực tham gia đền ơn đáp nghĩa và sẵn sàng cống hiến xây dựng đất nước.", "Phụ thuộc hoàn toàn vào đường lối ngoại giao và sự hỗ trợ an ninh từ các đối tác quốc tế.", "Tập trung duy nhất vào phát triển kinh tế cá nhân và xa rời các hoạt động xã hội tại địa phương.", "Tuyệt đối hóa các chiến công trong quá khứ và xem nhẹ nhiệm vụ hội nhập kinh tế toàn cầu."], ans: 0, note: "Trân trọng lịch sử, tri ân thế hệ đi trước và tích cực học tập, lao động, sẵn sàng bảo vệ Tổ quốc." },
+          {
+            id: "b8_20",
+            type: "tf",
+            q: "Câu 20. Đọc đoạn tư liệu sau:\nSử gia Lê Văn Hưu nói: “Trưng Trắc, Trưng Nhị là đàn bà, hô một tiếng mà các quận Cửu Chân, Nhật Nam, Hợp Phố cùng 65 thành ở Lĩnh Ngoại đều hưởng ứng, việc dựng nước xưng vương dễ như trở bàn tay, có thể thấy hình thế đất Việt ta đủ dựng được nghiệp bá vương”\n(Ngô Sĩ Liên, Đại Việt sử ký toàn thư, tập 1, NXB Khoa học Xã hội, 1998, tr. 156, 157)",
+            statements: [
+              "a) Trưng Trắc, Trưng Nhị khởi nghĩa nhưng chỉ được nhân dân một số địa phương nhỏ lẻ hưởng ứng, không lan rộng ra nhiều quận, huyện.",
+              "b) Nhận định “dựng nước xưng vương dễ như trở bàn tay” cho thấy cuộc khởi nghĩa Hai Bà Trưng có sức lan tỏa nhanh và mạnh mẽ.",
+              "c) Từ đoạn trích có thể khẳng định: thắng lợi ban đầu của khởi nghĩa Hai Bà Trưng là kết quả của sự đồng lòng, ủng hộ rộng rãi của nhân dân.",
+              "d) Đoạn trích chứng minh rằng từ buổi đầu lịch sử, người phụ nữ Việt Nam không chỉ có vai trò hậu phương mà còn đủ bản lĩnh, trí tuệ và uy tín để lãnh đạo đất nước trong những thời khắc quyết định."
+            ],
+            tfAns: [false, true, true, true],
+            note: "Ý a) Sai vì tư liệu nêu rõ các quận Cửu Chân, Nhật Nam, Hợp Phố cùng 65 thành ở Lĩnh Ngoại đều hưởng ứng."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT & LOCAL STORAGE FOR CUSTOM ANSWERS
+    // =========================================================================
+    const STORAGE_KEY_OVERRIDES = 'lichsu11_hk1_answer_overrides_v1';
+    let answerOverrides = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_OVERRIDES);
+      if (saved) answerOverrides = JSON.parse(saved);
+    } catch (e) { console.warn('Không thể đọc localStorage', e); }
+
+    let isTeacherMode = false;
+    let currentQuiz = {
+      id: null,
+      code: '',
+      title: '',
+      mode: 'practice', // 'practice' | 'exam'
+      questions: [],
+      userAnswers: {}, // { qIndex: number (for mc) OR { 0: bool, 1: bool, 2: bool, 3: bool } (for tf) }
+      flagged: {},     // { qIndex: true }
+      submitted: false,
+      secondsElapsed: 0,
+      timerInterval: null
+    };
+
+    // Helper: Get effective answer for a question (considering teacher overrides)
+    function getEffectiveAnswer(question) {
+      if (answerOverrides[question.id] !== undefined) {
+        return answerOverrides[question.id];
+      }
+      return question.type === 'mc' ? question.ans : question.tfAns;
+    }
+
+    // =========================================================================
+    // INITIALIZATION & RENDER HOME
+    // =========================================================================
+    function initApp() {
+      renderLessonCards();
+    }
+
+    function renderLessonCards() {
+      const grid = document.getElementById('lessonGrid');
+      grid.innerHTML = '';
+
+      LESSONS_DATA.forEach(lesson => {
+        const mcCount = lesson.questions.filter(q => q.type === 'mc').length;
+        const tfCount = lesson.questions.filter(q => q.type === 'tf').length;
+
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex flex-col justify-between group cursor-pointer";
+        card.onclick = () => startQuiz(lesson.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">${lesson.code}</span>
+              <span class="text-xs font-semibold text-slate-500">${lesson.questions.length} câu</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base group-hover:text-amber-700 transition line-clamp-3 mb-3">
+              ${lesson.title}
+            </h4>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>${mcCount} ABCD • ${tfCount} Đúng/Sai</span>
+            <span class="font-semibold text-amber-600 group-hover:translate-x-1 transition-transform">Làm bài →</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // TEACHER / ANSWER EDIT MODE
+    // =========================================================================
+    function toggleTeacherMode() {
+      isTeacherMode = !isTeacherMode;
+      const btn = document.getElementById('btnTeacherMode');
+      const label = document.getElementById('teacherModeLabel');
+
+      if (isTeacherMode) {
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+        btn.classList.add('bg-amber-600', 'text-white', 'border-amber-600');
+        label.textContent = 'Đang bật: Sửa đáp án';
+        showToast('Đã bật chế độ Chỉnh sửa đáp án! Bạn có thể bấm chọn lại đáp án chuẩn trực tiếp trên từng câu.');
+      } else {
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+        btn.classList.remove('bg-amber-600', 'text-white', 'border-amber-600');
+        label.textContent = 'Chỉnh sửa đáp án';
+        showToast('Đã tắt chế độ Chỉnh sửa đáp án.');
+      }
+
+      if (!document.getElementById('viewQuiz').classList.contains('hidden')) {
+        renderQuestions();
+      }
+    }
+
+    function updateCustomAnswer(qId, newVal) {
+      answerOverrides[qId] = newVal;
+      try {
+        localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(answerOverrides));
+      } catch (e) {}
+      showToast('Đã lưu đáp án mới vào bộ nhớ trình duyệt!');
+      renderQuestions();
+      renderPalette();
+    }
+
+    // =========================================================================
+    // START & PREPARE QUIZ
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(lessonIdOrRandom) {
+      const mode = document.getElementById('optMode').value;
+      const shuffleQ = document.getElementById('optShuffleQ').checked;
+      const shuffleA = document.getElementById('optShuffleA').checked;
+      const randomCountVal = document.getElementById('optRandomCount').value;
+
+      let rawQuestions = [];
+      let badge = '';
+      let title = '';
+
+      if (lessonIdOrRandom === 'random') {
+        badge = 'ĐỀ TỔNG HỢP';
+        title = 'Đề Tổng Hợp Ngẫu Nhiên (Bài 1 - Bài 8)';
+        LESSONS_DATA.forEach(l => {
+          l.questions.forEach(q => {
+            rawQuestions.push({ ...q, lessonCode: l.code });
+          });
+        });
+        rawQuestions = shuffleArray(rawQuestions);
+        if (randomCountVal !== 'all') {
+          const limit = parseInt(randomCountVal, 10);
+          rawQuestions = rawQuestions.slice(0, limit);
+        }
+      } else {
+        const lesson = LESSONS_DATA.find(l => l.id === lessonIdOrRandom);
+        if (!lesson) return;
+        badge = lesson.code;
+        title = lesson.title;
+        rawQuestions = lesson.questions.map(q => ({ ...q, lessonCode: lesson.code }));
+        if (shuffleQ) {
+          rawQuestions = shuffleArray(rawQuestions);
+        }
+      }
+
+      // Prepare questions (handle option shuffling safely)
+      const preparedQuestions = rawQuestions.map((q, idx) => {
+        const effectiveAns = getEffectiveAnswer(q);
+        if (q.type === 'mc') {
+          let optionObjs = q.options.map((text, origIdx) => ({
+            text,
+            origIdx
+          }));
+          if (shuffleA) {
+            optionObjs = shuffleArray(optionObjs);
+          }
+          return {
+            ...q,
+            displayIndex: idx + 1,
+            displayOptions: optionObjs,
+            effectiveAns // original index 0..3
+          };
+        } else {
+          return {
+            ...q,
+            displayIndex: idx + 1,
+            effectiveTfAns: [...effectiveAns]
+          };
+        }
+      });
+
+      // Reset Quiz State
+      clearInterval(currentQuiz.timerInterval);
+      currentQuiz = {
+        id: lessonIdOrRandom,
+        code: badge,
+        title: title,
+        mode: mode,
+        questions: preparedQuestions,
+        userAnswers: {},
+        flagged: {},
+        submitted: false,
+        secondsElapsed: 0,
+        timerInterval: null
+      };
+
+      // Switch Views
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.remove('hidden');
+      document.getElementById('btnHomeNav').classList.remove('hidden');
+      document.getElementById('resultPanel').classList.add('hidden');
+      document.getElementById('bottomActionBar').classList.remove('hidden');
+      document.getElementById('btnSubmitTop').classList.remove('hidden');
+
+      document.getElementById('quizBadge').textContent = badge;
+      document.getElementById('quizTitle').textContent = title;
+
+      renderQuestions();
+      renderPalette();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retryCurrentQuiz() {
+      if (currentQuiz.id !== null) {
+        startQuiz(currentQuiz.id);
+      }
+    }
+
+    function goHome() {
+      clearInterval(currentQuiz.timerInterval);
+      document.getElementById('viewQuiz').classList.add('hidden');
+      document.getElementById('viewHome').classList.remove('hidden');
+      document.getElementById('btnHomeNav').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // TIMER
+    // =========================================================================
+    function startTimer() {
+      updateTimerUI();
+      currentQuiz.timerInterval = setInterval(() => {
+        if (!currentQuiz.submitted) {
+          currentQuiz.secondsElapsed++;
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(currentQuiz.secondsElapsed);
+    }
+
+    // =========================================================================
+    // RENDER QUESTIONS & INTERACTION
+    // =========================================================================
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      currentQuiz.questions.forEach((q, qIdx) => {
+        // Refresh effective answer in case teacher edited it
+        const liveEffectiveAns = getEffectiveAnswer(q);
+        if (q.type === 'mc') q.effectiveAns = liveEffectiveAns;
+        else q.effectiveTfAns = [...liveEffectiveAns];
+
+        const card = document.createElement('div');
+        card.id = `q-card-${qIdx}`;
+        card.className = "bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm transition";
+
+        const isFlagged = !!currentQuiz.flagged[qIdx];
+        const flagBtnClass = isFlagged
+          ? "text-amber-600 bg-amber-50 border-amber-300"
+          : "text-slate-400 hover:text-slate-600 bg-slate-50 border-slate-200";
+
+        // Clean up original "Câu X." prefix so numbering is consistent when shuffled
+        const cleanQText = q.q.replace(/^Câu\s*\d+[\.\:]\s*/i, '');
+
+        let headerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Câu ${q.displayIndex}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">${q.lessonCode}</span>
+              <span class="px-2 py-0.5 rounded-md ${q.type === 'mc' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'} text-xs font-semibold">
+                ${q.type === 'mc' ? 'Trắc nghiệm 4 lựa chọn' : 'Trắc nghiệm Đúng / Sai'}
+              </span>
+            </div>
+            <button onclick="toggleFlag(${qIdx})" title="Đánh dấu xem lại" class="px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1 transition ${flagBtnClass}">
+              <span>⚑</span> <span class="hidden sm:inline">${isFlagged ? 'Đã cắm cờ' : 'Xem lại'}</span>
+            </button>
+          </div>
+        `;
+
+        let bodyHTML = '';
+
+        if (q.type === 'mc') {
+          const userChoiceOrigIdx = currentQuiz.userAnswers[qIdx]; // stores origIdx
+          const hasAnswered = userChoiceOrigIdx !== undefined;
+          const showReveal = currentQuiz.submitted || (currentQuiz.mode === 'practice' && hasAnswered);
+
+          bodyHTML += `<p class="text-slate-900 font-semibold text-base leading-relaxed mb-4 whitespace-pre-line">${escapeHTML(cleanQText)}</p>`;
+          bodyHTML += `<div class="space-y-2.5">`;
+
+          q.displayOptions.forEach((optObj, dispIdx) => {
+            const isSelected = userChoiceOrigIdx === optObj.origIdx;
+            const isCorrect = optObj.origIdx === q.effectiveAns;
+
+            let btnStyle = "border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
+            let badgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+            let statusIcon = "";
+
+            if (showReveal) {
+              if (isCorrect) {
+                btnStyle = "border-emerald-500 bg-emerald-50/80 text-emerald-950 font-medium";
+                badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+                statusIcon = `<span class="text-emerald-600 font-bold text-sm ml-auto">✓ Đúng</span>`;
+              } else if (isSelected && !isCorrect) {
+                btnStyle = "border-rose-500 bg-rose-50/80 text-rose-950";
+                badgeStyle = "bg-rose-600 text-white border-rose-600";
+                statusIcon = `<span class="text-rose-600 font-bold text-sm ml-auto">✕ Sai</span>`;
+              } else {
+                btnStyle = "border-slate-200 bg-slate-50/50 text-slate-500";
+              }
+            } else if (isSelected) {
+              btnStyle = "border-amber-500 bg-amber-50 text-slate-900 font-medium ring-1 ring-amber-500";
+              badgeStyle = "bg-amber-500 text-white border-amber-500";
+            }
+
+            // Teacher edit button
+            const teacherBtn = isTeacherMode
+              ? `<button onclick="event.stopPropagation(); updateCustomAnswer('${q.id}', ${optObj.origIdx})" class="ml-2 px-2 py-0.5 rounded text-[11px] font-semibold ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700 hover:bg-amber-500 hover:text-white'}">
+                   ${isCorrect ? 'Đáp án chuẩn' : 'Đặt làm đúng'}
+                 </button>`
+              : '';
+
+            bodyHTML += `
+              <div onclick="selectMcOption(${qIdx}, ${optObj.origIdx})" class="p-3.5 rounded-xl border transition flex items-center gap-3 cursor-pointer ${btnStyle}">
+                <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeStyle}">
+                  ${LETTERS[dispIdx]}
+                </span>
+                <span class="text-sm sm:text-base leading-snug flex-1">${escapeHTML(optObj.text)}</span>
+                ${statusIcon}
+                ${teacherBtn}
+              </div>
+            `;
+          });
+
+          bodyHTML += `</div>`;
+
+          if (showReveal && q.note) {
+            bodyHTML += `
+              <div class="mt-4 p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-blue-900">
+                <span class="font-bold">Giải thích:</span> ${escapeHTML(q.note)}
+              </div>
+            `;
+          }
+
+        } else {
+          // TRUE / FALSE QUESTION (4 statements a, b, c, d)
+          const userTfObj = currentQuiz.userAnswers[qIdx] || {};
+          const answeredCount = Object.keys(userTfObj).length;
+          const showReveal = currentQuiz.submitted || (currentQuiz.mode === 'practice' && answeredCount === 4);
+
+          bodyHTML += `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-line font-normal">
+              ${escapeHTML(cleanQText)}
+            </div>
+            <div class="space-y-3">
+          `;
+
+          q.statements.forEach((stmt, sIdx) => {
+            const uVal = userTfObj[sIdx]; // true | false | undefined
+            const cVal = q.effectiveTfAns[sIdx];
+            const isItemRevealed = currentQuiz.submitted || (currentQuiz.mode === 'practice' && uVal !== undefined);
+
+            let rowStyle = "border-slate-200 bg-white";
+            if (isItemRevealed) {
+              if (uVal === cVal) rowStyle = "border-emerald-300 bg-emerald-50/50";
+              else if (uVal !== undefined && uVal !== cVal) rowStyle = "border-rose-300 bg-rose-50/50";
+            }
+
+            const trueBtnClass = uVal === true
+              ? (isItemRevealed ? (cVal === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-amber-500 text-white border-amber-500')
+              : (isItemRevealed && cVal === true ? 'bg-emerald-100 text-emerald-800 border-emerald-400 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+
+            const falseBtnClass = uVal === false
+              ? (isItemRevealed ? (cVal === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-amber-500 text-white border-amber-500')
+              : (isItemRevealed && cVal === false ? 'bg-emerald-100 text-emerald-800 border-emerald-400 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+
+            const teacherTfToggle = isTeacherMode
+              ? `<button onclick="toggleTeacherTf('${q.id}', ${sIdx})" class="px-2 py-1 rounded text-[11px] font-bold bg-slate-800 text-white hover:bg-amber-600">
+                   Chuẩn: ${cVal ? 'Đúng' : 'Sai'} (Đổi)
+                 </button>`
+              : '';
+
+            bodyHTML += `
+              <div class="p-3.5 rounded-xl border ${rowStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm sm:text-base text-slate-800 leading-snug flex-1">${escapeHTML(stmt)}</div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  ${teacherTfToggle}
+                  <button onclick="selectTfOption(${qIdx}, ${sIdx}, true)" class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition ${trueBtnClass}">
+                    Đúng
+                  </button>
+                  <button onclick="selectTfOption(${qIdx}, ${sIdx}, false)" class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition ${falseBtnClass}">
+                    Sai
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+
+          bodyHTML += `</div>`;
+
+          if (showReveal && q.note) {
+            bodyHTML += `
+              <div class="mt-4 p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-blue-900">
+                <span class="font-bold">Giải thích:</span> ${escapeHTML(q.note)}
+              </div>
+            `;
+          }
+        }
+
+        card.innerHTML = headerHTML + bodyHTML;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleTeacherTf(qId, sIdx) {
+      const qObj = currentQuiz.questions.find(item => item.id === qId);
+      if (!qObj) return;
+      const currentArr = [...getEffectiveAnswer(qObj)];
+      currentArr[sIdx] = !currentArr[sIdx];
+      updateCustomAnswer(qId, currentArr);
+    }
+
+    function selectMcOption(qIdx, origIdx) {
+      if (currentQuiz.submitted) return;
+      if (currentQuiz.mode === 'practice' && currentQuiz.userAnswers[qIdx] !== undefined) {
+        return; // Lock answer in practice mode after choosing
+      }
+      currentQuiz.userAnswers[qIdx] = origIdx;
+      renderQuestions();
+      renderPalette();
+    }
+
+    function selectTfOption(qIdx, sIdx, boolVal) {
+      if (currentQuiz.submitted) return;
+      if (!currentQuiz.userAnswers[qIdx]) {
+        currentQuiz.userAnswers[qIdx] = {};
+      }
+      if (currentQuiz.mode === 'practice' && currentQuiz.userAnswers[qIdx][sIdx] !== undefined) {
+        return; // Lock statement in practice mode after choosing
+      }
+      currentQuiz.userAnswers[qIdx][sIdx] = boolVal;
+      renderQuestions();
+      renderPalette();
+    }
+
+    function toggleFlag(qIdx) {
+      if (currentQuiz.flagged[qIdx]) {
+        delete currentQuiz.flagged[qIdx];
+      } else {
+        currentQuiz.flagged[qIdx] = true;
+      }
+      renderQuestions();
+      renderPalette();
+    }
+
+    // =========================================================================
+    // PALETTE & NAVIGATION
+    // =========================================================================
+    function isQuestionAnswered(qIdx) {
+      const q = currentQuiz.questions[qIdx];
+      const ans = currentQuiz.userAnswers[qIdx];
+      if (q.type === 'mc') return ans !== undefined;
+      return ans !== undefined && Object.keys(ans).length === 4;
+    }
+
+    function isQuestionPartiallyAnswered(qIdx) {
+      const q = currentQuiz.questions[qIdx];
+      const ans = currentQuiz.userAnswers[qIdx];
+      if (q.type === 'tf' && ans !== undefined) {
+        const len = Object.keys(ans).length;
+        return len > 0 && len < 4;
+      }
+      return false;
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      grid.innerHTML = '';
+
+      let completed = 0;
+
+      currentQuiz.questions.forEach((q, qIdx) => {
+        const answered = isQuestionAnswered(qIdx);
+        const partial = isQuestionPartiallyAnswered(qIdx);
+        const flagged = !!currentQuiz.flagged[qIdx];
+        if (answered) completed++;
+
+        let btnClass = "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+
+        if (currentQuiz.submitted) {
+          if (q.type === 'mc') {
+            const isRight = currentQuiz.userAnswers[qIdx] === q.effectiveAns;
+            btnClass = isRight ? "bg-emerald-500 text-white border-emerald-600" : "bg-rose-500 text-white border-rose-600";
+          } else {
+            const uObj = currentQuiz.userAnswers[qIdx] || {};
+            let correctSub = 0;
+            for (let i = 0; i < 4; i++) {
+              if (uObj[i] === q.effectiveTfAns[i]) correctSub++;
+            }
+            if (correctSub === 4) btnClass = "bg-emerald-500 text-white border-emerald-600";
+            else if (correctSub > 0) btnClass = "bg-amber-500 text-white border-amber-600";
+            else btnClass = "bg-rose-500 text-white border-rose-600";
+          }
+        } else {
+          if (answered) {
+            if (currentQuiz.mode === 'practice') {
+              if (q.type === 'mc') {
+                const isRight = currentQuiz.userAnswers[qIdx] === q.effectiveAns;
+                btnClass = isRight ? "bg-emerald-500 text-white border-emerald-600" : "bg-rose-500 text-white border-rose-600";
+              } else {
+                const uObj = currentQuiz.userAnswers[qIdx] || {};
+                let correctSub = 0;
+                for (let i = 0; i < 4; i++) {
+                  if (uObj[i] === q.effectiveTfAns[i]) correctSub++;
+                }
+                btnClass = correctSub === 4 ? "bg-emerald-500 text-white border-emerald-600" : "bg-amber-500 text-white border-amber-600";
+              }
+            } else {
+              btnClass = "bg-amber-500 text-white border-amber-600";
+            }
+          } else if (partial) {
+            btnClass = "bg-amber-200 text-amber-900 border-amber-400";
+          }
+        }
+
+        const flagDot = flagged ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-600 border border-white"></span>` : '';
+
+        const btn = document.createElement('button');
+        btn.onclick = () => scrollToQuestion(qIdx);
+        btn.className = `relative h-9 rounded-lg border text-xs font-bold transition flex items-center justify-center ${btnClass}`;
+        btn.innerHTML = `${q.displayIndex}${flagDot}`;
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('progressCount').textContent = `${completed}/${currentQuiz.questions.length}`;
+    }
+
+    function scrollToQuestion(qIdx) {
+      const el = document.getElementById(`q-card-${qIdx}`);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 85;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // SUBMIT & GRADING
+    // =========================================================================
+    function confirmSubmit() {
+      const total = currentQuiz.questions.length;
+      let answered = 0;
+      for (let i = 0; i < total; i++) {
+        if (isQuestionAnswered(i)) answered++;
+      }
+
+      const unanswered = total - answered;
+      const msg = unanswered > 0
+        ? `Bạn mới hoàn thành ${answered}/${total} câu (còn ${unanswered} câu chưa làm đủ). Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
+        : `Bạn đã hoàn thành tất cả ${total}/${total} câu hỏi. Xác nhận nộp bài và xem kết quả?`;
+
+      openModal('Xác nhận nộp bài', msg, () => {
+        closeModal();
+        gradeQuiz();
+      });
+    }
+
+    function gradeQuiz() {
+      currentQuiz.submitted = true;
+      clearInterval(currentQuiz.timerInterval);
+
+      let mcTotal = 0;
+      let mcCorrect = 0;
+      let tfQuestionTotal = 0;
+      let tfSubTotal = 0;
+      let tfSubCorrect = 0;
+      let tfScoreEarned = 0; // Chuẩn THPT 2025: 1 ý đúng = 0.1đ, 2 ý = 0.25đ, 3 ý = 0.5đ, 4 ý = 1.0đ
+
+      currentQuiz.questions.forEach((q, qIdx) => {
+        if (q.type === 'mc') {
+          mcTotal++;
+          if (currentQuiz.userAnswers[qIdx] === q.effectiveAns) {
+            mcCorrect++;
+          }
+        } else {
+          tfQuestionTotal++;
+          tfSubTotal += 4;
+          const uObj = currentQuiz.userAnswers[qIdx] || {};
+          let subRight = 0;
+          for (let i = 0; i < 4; i++) {
+            if (uObj[i] === q.effectiveTfAns[i]) {
+              subRight++;
+              tfSubCorrect++;
+            }
+          }
+          if (subRight === 1) tfScoreEarned += 0.1;
+          else if (subRight === 2) tfScoreEarned += 0.25;
+          else if (subRight === 3) tfScoreEarned += 0.5;
+          else if (subRight === 4) tfScoreEarned += 1.0;
+        }
+      });
+
+      // Quy đổi tổng điểm về thang 10
+      // Mỗi câu MC = 0.25 điểm chuẩn, mỗi câu TF tối đa = 1.0 điểm chuẩn -> quy đổi tỷ lệ sang thang 10
+      const maxRawPoints = (mcTotal * 0.25) + (tfQuestionTotal * 1.0);
+      const userRawPoints = (mcCorrect * 0.25) + tfScoreEarned;
+      const score10 = maxRawPoints > 0 ? ((userRawPoints / maxRawPoints) * 10) : 0;
+
+      const totalItems = mcTotal + tfSubTotal;
+      const rightItems = mcCorrect + tfSubCorrect;
+      const accuracy = totalItems > 0 ? Math.round((rightItems / totalItems) * 100) : 0;
+
+      document.getElementById('scoreTotal').textContent = score10.toFixed(2);
+      document.getElementById('scoreDetailText').textContent = `Bạn trả lời đúng ${mcCorrect}/${mcTotal} câu trắc nghiệm ABCD và ${tfSubCorrect}/${tfSubTotal} ý Đúng/Sai.`;
+      document.getElementById('statPart1').textContent = `${mcCorrect}/${mcTotal}`;
+      document.getElementById('statPart2').textContent = `${tfSubCorrect}/${tfSubTotal}`;
+      document.getElementById('statTime').textContent = formatTime(currentQuiz.secondsElapsed);
+      document.getElementById('statPercent').textContent = `${accuracy}%`;
+
+      document.getElementById('resultPanel').classList.remove('hidden');
+      document.getElementById('bottomActionBar').classList.add('hidden');
+      document.getElementById('btnSubmitTop').classList.add('hidden');
+
+      renderQuestions();
+      renderPalette();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // UI UTILITIES (MODAL, TOAST, ESCAPE)
+    // =========================================================================
+    function openModal(title, body, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      const confirmBtn = document.getElementById('modalConfirm');
+      confirmBtn.onclick = onConfirm;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3500);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Boot app
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
